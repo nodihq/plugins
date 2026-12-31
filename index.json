@@ -13,7 +13,10 @@
       "folder": "archives",
       "icon": "icon.svg",
       "readme": true,
-      "screenshots": [],
+      "screenshots": [
+        ".screenshots/1.png",
+        ".screenshots/2.png"
+      ],
       "native": true,
       "permissions": [
         "devices",
@@ -42,7 +45,10 @@
       "folder": "backup",
       "icon": "icon.svg",
       "readme": true,
-      "screenshots": [],
+      "screenshots": [
+        ".screenshots/1.png",
+        ".screenshots/2.png"
+      ],
       "native": false,
       "permissions": [
         "devices",
@@ -65,7 +71,9 @@
       "folder": "commands",
       "icon": "icon.svg",
       "readme": true,
-      "screenshots": [],
+      "screenshots": [
+        ".screenshots/1.png"
+      ],
       "native": false,
       "permissions": [
         "devices",
@@ -88,7 +96,10 @@
       "folder": "databases",
       "icon": "icon.svg",
       "readme": true,
-      "screenshots": [],
+      "screenshots": [
+        ".screenshots/1.png",
+        ".screenshots/2.png"
+      ],
       "native": true,
       "permissions": [
         "devices",
@@ -118,7 +129,10 @@
       "folder": "disk-usage",
       "icon": "icon.svg",
       "readme": true,
-      "screenshots": [],
+      "screenshots": [
+        ".screenshots/1.png",
+        ".screenshots/2.png"
+      ],
       "native": true,
       "permissions": [
         "devices",
@@ -147,7 +161,10 @@
       "folder": "docker",
       "icon": "icon.svg",
       "readme": true,
-      "screenshots": [],
+      "screenshots": [
+        ".screenshots/1.png",
+        ".screenshots/2.png"
+      ],
       "native": false,
       "permissions": [
         "devices",
@@ -170,7 +187,9 @@
       "folder": "downloads",
       "icon": "icon.svg",
       "readme": true,
-      "screenshots": [],
+      "screenshots": [
+        ".screenshots/1.png"
+      ],
       "native": true,
       "permissions": [
         "devices",
@@ -200,7 +219,10 @@
       "folder": "editor",
       "icon": "icon.svg",
       "readme": true,
-      "screenshots": [],
+      "screenshots": [
+        ".screenshots/1.png",
+        ".screenshots/2.png"
+      ],
       "native": false,
       "permissions": [
         "devices",
@@ -223,7 +245,9 @@
       "folder": "images",
       "icon": "icon.svg",
       "readme": true,
-      "screenshots": [],
+      "screenshots": [
+        ".screenshots/1.png"
+      ],
       "native": false,
       "permissions": [
         "devices",
@@ -246,7 +270,10 @@
       "folder": "music",
       "icon": "icon.svg",
       "readme": true,
-      "screenshots": [],
+      "screenshots": [
+        ".screenshots/1.png",
+        ".screenshots/2.png"
+      ],
       "native": false,
       "permissions": [
         "devices",
@@ -271,7 +298,10 @@
       "folder": "notify",
       "icon": "icon.svg",
       "readme": true,
-      "screenshots": [],
+      "screenshots": [
+        ".screenshots/1.png",
+        ".screenshots/2.png"
+      ],
       "native": true,
       "permissions": [
         "devices",
@@ -301,7 +331,10 @@
       "folder": "photos",
       "icon": "icon.svg",
       "readme": true,
-      "screenshots": [],
+      "screenshots": [
+        ".screenshots/1.png",
+        ".screenshots/2.png"
+      ],
       "native": true,
       "permissions": [
         "devices",
@@ -330,7 +363,9 @@
       "folder": "processes",
       "icon": "icon.svg",
       "readme": true,
-      "screenshots": [],
+      "screenshots": [
+        ".screenshots/1.png"
+      ],
       "native": true,
       "permissions": [
         "devices",
@@ -359,7 +394,10 @@
       "folder": "reader",
       "icon": "icon.svg",
       "readme": true,
-      "screenshots": [],
+      "screenshots": [
+        ".screenshots/1.png",
+        ".screenshots/2.png"
+      ],
       "native": false,
       "permissions": [
         "devices",
@@ -412,7 +450,9 @@
       "folder": "requests",
       "icon": "icon.svg",
       "readme": true,
-      "screenshots": [],
+      "screenshots": [
+        ".screenshots/1.png"
+      ],
       "native": true,
       "permissions": [
         "devices",
@@ -442,7 +482,10 @@
       "folder": "shortcuts",
       "icon": "icon.svg",
       "readme": true,
-      "screenshots": [],
+      "screenshots": [
+        ".screenshots/1.png",
+        ".screenshots/2.png"
+      ],
       "native": false,
       "permissions": [
         "devices",
@@ -467,7 +510,9 @@
       "folder": "tasks",
       "icon": "icon.svg",
       "readme": true,
-      "screenshots": [],
+      "screenshots": [
+        ".screenshots/1.png"
+      ],
       "native": false,
       "permissions": [],
       "uses": [],
@@ -487,7 +532,10 @@
       "folder": "uptime",
       "icon": "icon.svg",
       "readme": true,
-      "screenshots": [],
+      "screenshots": [
+        ".screenshots/1.png",
+        ".screenshots/2.png"
+      ],
       "native": true,
       "permissions": [
         "devices",
@@ -519,7 +567,10 @@
       "folder": "videos",
       "icon": "icon.svg",
       "readme": true,
-      "screenshots": [],
+      "screenshots": [
+        ".screenshots/1.png",
+        ".screenshots/2.png"
+      ],
       "native": false,
       "permissions": [
         "devices",
