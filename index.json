@@ -1,0 +1,164 @@
+{
+  "plugins": [
+    {
+      "id": "nodihq.archives",
+      "name": "Archives",
+      "version": "1.1.2",
+      "description": "Browse and extract archives across devices. Create ZIP and tar.gz files.",
+      "size": 15240892,
+      "hash": "d7d8d08ab914e70f2ba614c66d68cbf859c393ae31e4b189000215f9ae47128d"
+    },
+    {
+      "id": "nodihq.backup",
+      "name": "Backup",
+      "version": "1.1.2",
+      "description": "Back up a folder to another device and restore files from earlier versions.",
+      "size": 1463922,
+      "hash": "2fc3d0673f71ed8467c00abd286086935320526b4d49ab38c5b5ce7aa228f882"
+    },
+    {
+      "id": "nodihq.commands",
+      "name": "Commands",
+      "version": "1.0.2",
+      "description": "Save shell commands and run them on one or more devices.",
+      "size": 16840,
+      "hash": "d9a495ffbd675e282ffc92aa9750bc9a8a17b5e1c7af4b20490ce76b8447158c"
+    },
+    {
+      "id": "nodihq.databases",
+      "name": "Databases",
+      "version": "1.1.2",
+      "description": "Browse databases, edit tables, run SQL and export results from your devices.",
+      "size": 51654133,
+      "hash": "d8ecb97c2039235633ebe8a5e8300978c442c8be6e5a22540506192eca1b91ac"
+    },
+    {
+      "id": "nodihq.disk-usage",
+      "name": "Disk Usage",
+      "version": "1.1.2",
+      "description": "Find large files and folders on a device and see how much disk space they use.",
+      "size": 5570985,
+      "hash": "dd15bef9d67a7852152d03980196ba1e9a3e1829d910f6793402c2b33added75"
+    },
+    {
+      "id": "nodihq.docker",
+      "name": "Docker",
+      "version": "1.0.3",
+      "description": "Manage containers and images, follow logs and run commands on a device.",
+      "size": 18778,
+      "hash": "c91e54569dcdc28a7f8937a59c0686d35a727bb82976778aba0d25d883fad891"
+    },
+    {
+      "id": "nodihq.downloads",
+      "name": "Downloads",
+      "version": "1.1.3",
+      "description": "Download links and torrents on your devices, even when the control panel is closed.",
+      "size": 37519681,
+      "hash": "c77ca0600474bd2426267ed979eea981fd65b58022a4291c4cde7aa73007764f"
+    },
+    {
+      "id": "nodihq.editor",
+      "name": "Editor",
+      "version": "1.0.2",
+      "description": "Edit text files and search folders on any device.",
+      "size": 2304474,
+      "hash": "ac27f584f08b1a3557e013e3ddbb9727f67e500c565e5159678075ccb4e8ba4d"
+    },
+    {
+      "id": "nodihq.images",
+      "name": "Images",
+      "version": "1.0.2",
+      "description": "Browse images in a folder or open a selection from Files.",
+      "size": 14638,
+      "hash": "ba9b115ed1744fe81ce9fe5c9f07a51b484daa00c26930b95c8222ceaeebf89e"
+    },
+    {
+      "id": "nodihq.music",
+      "name": "Music",
+      "version": "1.1.3",
+      "description": "Play music from your devices and organize it into playlists.",
+      "size": 44181,
+      "hash": "6dc95d511c78caab2d32382abfd829450eb04029a6d32e41cc6444346dc339bf"
+    },
+    {
+      "id": "nodihq.notify",
+      "name": "Notify",
+      "version": "1.1.1",
+      "description": "Send notifications through Bark, webhooks and email from other plugins.",
+      "size": 13935060,
+      "hash": "ebc133a3acad529678c39a11f03e5e547f6e4cae98acb049ce893963deaaa4e6"
+    },
+    {
+      "id": "nodihq.photos",
+      "name": "Photos",
+      "version": "1.1.3",
+      "description": "Browse photos and videos from your devices together by month.",
+      "size": 11642315,
+      "hash": "1353646f5ab5d64d81e49c1c3da10741a1e8ad74cddac74e5cc9960931be2be4"
+    },
+    {
+      "id": "nodihq.processes",
+      "name": "Processes",
+      "version": "1.1.1",
+      "description": "See CPU and memory use, end processes and manage services on a device.",
+      "size": 6615407,
+      "hash": "b82999110221d001f15c598fd5f4f54d21ec42730cccd09a003b0816e6e1a2e1"
+    },
+    {
+      "id": "nodihq.reader",
+      "name": "Reader",
+      "version": "1.1.2",
+      "description": "Read PDFs and EPUB books on your devices and pick up where you left off.",
+      "size": 3071222,
+      "hash": "1478f4ccb181199cdeb2f12a040cac06c3ddd4c8498e6ee0c1e3b84b21a563cb"
+    },
+    {
+      "id": "nodihq.recorder",
+      "name": "Recorder",
+      "version": "1.1.2",
+      "description": "Record microphones and system audio, listen across devices and play audio for other apps.",
+      "size": 8680834,
+      "hash": "934bd966d51ca173cc1884b568917b79c17815161156b92d5262296eebf355c4"
+    },
+    {
+      "id": "nodihq.requests",
+      "name": "Requests",
+      "version": "1.1.2",
+      "description": "Send HTTP requests from a device and inspect the responses.",
+      "size": 13854595,
+      "hash": "b16cd40ef7076508b59b68db6ba9b9d9863d959e5488b87a46c2d0ce5a1dcd48"
+    },
+    {
+      "id": "nodihq.shortcuts",
+      "name": "Shortcuts",
+      "version": "1.1.3",
+      "description": "Run commands, copy files and send notifications across devices, on demand or on a schedule.",
+      "size": 33363,
+      "hash": "e1e8e6e5680ab086791e852613ec6b8b3a2fad05aaa58311c179a57da3270ab3"
+    },
+    {
+      "id": "nodihq.tasks",
+      "name": "Tasks",
+      "version": "1.0.2",
+      "description": "Organize tasks in lists, see what’s due today and get reminders across your devices.",
+      "size": 17887,
+      "hash": "fa47af84719eb687c529c2d903514c2e814301bd4e7656fefece8ab3bc8fe6c0"
+    },
+    {
+      "id": "nodihq.uptime",
+      "name": "Uptime",
+      "version": "1.1.3",
+      "description": "Checks websites and TCP ports from your devices and alerts you when they go down or recover.",
+      "size": 13890411,
+      "hash": "98c70b67a85ec4c13413a4f352bbb169298db458292d41e468e248d21e535622"
+    },
+    {
+      "id": "nodihq.videos",
+      "name": "Videos",
+      "version": "1.1.3",
+      "description": "Play videos from any device with subtitles and pick up where you left off.",
+      "size": 18774,
+      "hash": "5fb56015f043638313e472e2d4c56c57ae135bd9762792e4e7b6d2052be3a857"
+    }
+  ]
+}
