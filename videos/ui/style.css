@@ -53,6 +53,11 @@ video {
   object-fit: contain;
 }
 
+video::cue {
+  color: #fff;
+  background: rgb(0 0 0 / 75%);
+}
+
 footer.overlay, #player::part(header), #status {
   position: absolute;
   color-scheme: dark;

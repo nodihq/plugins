@@ -96,13 +96,26 @@ export function subtitles(nodi, video) {
     track.mode = 'disabled';
   }
 
+  function linePosition() {
+    const hidden = video.parentElement.classList.contains('idle');
+    return hidden ? -1 : -1 - Math.ceil(80 / Math.max(14, video.clientHeight * 0.06));
+  }
+
   // Keep active lines above the overlay without resizing the picture.
   function place() {
-    if (!track.activeCues) return;
-    const hidden = video.parentElement.classList.contains('idle');
-    const line = hidden ? -1 : -1 - Math.ceil(80 / Math.max(14, video.clientHeight * 0.06));
-    for (const cue of Array.from(track.activeCues)) {
-      if (cue.line !== line) cue.line = line;
+    if (!track.cues?.length) return;
+    const line = linePosition();
+    const active = new Set(track.activeCues ? Array.from(track.activeCues) : []);
+    let activeChanged = false;
+    for (const cue of Array.from(track.cues)) {
+      if (cue.line !== line) {
+        cue.line = line;
+        if (active.has(cue)) activeChanged = true;
+      }
+    }
+    if (activeChanged && track.mode === 'showing') {
+      track.mode = 'hidden';
+      track.mode = 'showing';
     }
   }
   track.addEventListener('cuechange', place);
@@ -112,13 +125,17 @@ export function subtitles(nodi, video) {
     clear();
     offset.textContent = `${tenths > 0 ? '+' : ''}${(tenths / 10).toFixed(1)} s`;
     if (!source.length) return;
+    const line = linePosition();
     track.mode = 'hidden';
     for (const { start, end, body } of source) {
       const until = end + tenths / 10;
-      if (until > 0) track.addCue(new VTTCue(Math.max(0, start + tenths / 10), until, body));
+      if (until > 0) {
+        const cue = new VTTCue(Math.max(0, start + tenths / 10), until, body);
+        cue.line = line;
+        track.addCue(cue);
+      }
     }
     track.mode = 'showing';
-    place();
   }
 
   async function choose(file) {
