@@ -32,7 +32,7 @@ class Incomplete(RuntimeError):
 
 
 class RepositoryError(RuntimeError):
-    """A missing or oversized resource affects only its repository or plugin."""
+    """An unavailable or oversized resource affects only its repository or plugin."""
 
 
 def skip(repository, plugin, reason):
@@ -50,7 +50,7 @@ def request(path, accept="application/vnd.github+json"):
         return urlopen(req)
     except HTTPError as error:
         error.close()
-        if path.startswith("repos/") and error.code in (404, 409):
+        if path.startswith("repos/") and error.code in (404, 409, 451):
             raise RepositoryError(f"HTTP {error.code} for {path}") from error
         raise
 
@@ -200,8 +200,6 @@ def tagged_plugin(repository, plugin_id, version, tag, ids):
                      if key.startswith(prefix) and valid_path(key)
                      and (key == prefix + "README.md" or key.startswith(prefix + ".screenshots/"))}
             fields = release.catalog_fields(value, repository, folder, names)
-            # Nodi matches screenshot extensions case-sensitively.
-            fields["screenshots"] = [p for p in fields["screenshots"] if Path(p).suffix.islower()]
             matches.append((value, fields))
             if len(matches) > 1:
                 break

@@ -138,7 +138,8 @@ class CommunityTest(unittest.TestCase):
             "id": "acme.a", "version": "1.0.0", "name": "Example", "description": "Example plugin.",
             "size": len(ZIP), "hash": HASH, "author": "Acme", "category": "media",
             "repository": REPO, "folder": "app", "icon": "ui/icon.svg", "readme": False,
-            "screenshots": [".screenshots/a.png", ".screenshots/b.jpg", ".screenshots/z.webp"],
+            "screenshots": [".screenshots/a.png", ".screenshots/b.jpg",
+                            ".screenshots/bad.JPG", ".screenshots/z.webp"],
             "native": True, "needs": "Tool", "systems": ["darwin/arm64", "linux/amd64"],
             "permissions": ["internet", "local-network", "system-access"],
             "uses": ["acme.z"], "stars": 12,
@@ -248,6 +249,17 @@ class CommunityTest(unittest.TestCase):
         self.assertEqual(self.collect(), [])
         asset.update(size=c.MAX_PACKAGE + 1, digest=None)
         self.assertEqual(self.collect(), [])
+
+    def test_http_451_skips_only_the_blocked_repository(self):
+        self.data[SEARCH, 1] = search((2, "blocked/plugins"), (1, REPO))
+        path = "repos/blocked/plugins/releases"
+        self.data[path, 1] = HTTPError(path, 451, "Unavailable For Legal Reasons", {}, None)
+        tree, _ = self.publish(plugin())
+        self.add(tree, plugin())
+        entry, = self.collect()
+        self.assertEqual(entry["id"], "acme.demo")
+        self.assertIn("blocked/plugins", self.log.getvalue())
+        self.assertIn("HTTP 451", self.log.getvalue())
 
     def test_repository_errors_do_not_hide_other_repositories(self):
         self.data[SEARCH, 1] = search((2, "gone/plugins"), (1, REPO))
