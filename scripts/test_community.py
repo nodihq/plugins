@@ -249,7 +249,45 @@ class CommunityTest(unittest.TestCase):
         asset.update(size=c.MAX_PACKAGE + 1, digest=None)
         self.assertEqual(self.collect(), [])
 
-    def test_partial_search_rate_limit_and_truncated_tree_preserve_previous(self):
+    def test_repository_errors_do_not_hide_other_repositories(self):
+        self.data[SEARCH, 1] = search((2, "gone/plugins"), (1, REPO))
+        tree, _ = self.publish(plugin())
+        self.add(tree, plugin())
+        missing = "repos/gone/plugins/releases"
+        for status in (404, 409):
+            with self.subTest(status=status):
+                self.data[missing, 1] = HTTPError(missing, status, "gone", {}, None)
+                entry, = self.collect()
+                self.assertEqual(entry["id"], "acme.demo")
+                self.assertIn(f"HTTP {status}", self.log.getvalue())
+                self.assertIn("gone/plugins", self.log.getvalue())
+        self.data[missing, 1] = [{"id": 2, "tag_name": "gone.app-v1.0.0",
+                                  "draft": False, "prerelease": False}]
+        self.data[missing + "/2/assets", 1] = [
+            {"id": 3, "name": "gone.app-1.0.0.zip", "state": "uploaded"}]
+        path = "repos/gone/plugins/git/trees/refs/tags/gone.app-v1.0.0"
+        self.data[path, 1] = {"tree": [], "truncated": True}
+        entry, = self.collect()
+        self.assertEqual(entry["id"], "acme.demo")
+        self.assertIn("truncated", self.log.getvalue())
+        self.assertIn("gone.app-v1.0.0", self.log.getvalue())
+
+    def test_missing_tag_or_oversized_response_skips_only_that_plugin(self):
+        self.publish(plugin("gone"))
+        tree, _ = self.publish(plugin(), 2)
+        self.add(tree, plugin())
+        path = f"{BASE}/git/trees/refs/tags/acme.gone-v1.0.0"
+        self.data[path, 1] = HTTPError(path, 404, "gone", {}, None)
+        entry, = self.collect()
+        self.assertEqual(entry["id"], "acme.demo")
+        self.assertIn("acme.gone-v1.0.0", self.log.getvalue())
+        with patch.object(c, "MAX_API_RESPONSE", 1024):
+            self.data[path, 1] = b"x" * (c.MAX_API_RESPONSE + 1)
+            entry, = self.collect()
+            self.assertEqual(entry["id"], "acme.demo")
+            self.assertIn("response exceeds", self.log.getvalue())
+
+    def test_partial_search_rate_limit_and_incomplete_responses_preserve_previous(self):
         tree, _ = self.publish(plugin())
         key = self.add(tree, plugin())
         self.data[SEARCH, 1]["incomplete_results"] = True
@@ -264,13 +302,17 @@ class CommunityTest(unittest.TestCase):
         self.preserved()
         self.more.clear()
         self.data[SEARCH, 1] = search((1, REPO))
-        tree["truncated"] = True
-        self.preserved()
-        tree["truncated"] = False
         self.data[key] = b"{}"
         self.preserved()
+        for status in (403, 429, 503):
+            self.data[key] = HTTPError(key[0], status, "API failure", {}, None)
+            self.preserved(HTTPError)
+        self.data[key] = ConnectionError("disconnected")
+        self.preserved(ConnectionError)
+        self.data[SEARCH, 1] = HTTPError(SEARCH, 404, "missing", {}, None)
+        self.preserved(HTTPError)
 
-    def test_partial_or_oversized_download_and_limits_preserve_previous(self):
+    def test_partial_or_oversized_download_and_oversized_search_preserve_previous(self):
         tree, asset = self.publish(plugin())
         self.add(tree, plugin())
         del asset["digest"]
@@ -278,9 +320,35 @@ class CommunityTest(unittest.TestCase):
             self.data[f"{RELEASES}/assets/1", 1] = data
             self.preserved()
         self.data[f"{RELEASES}/assets/1", 1] = ZIP
-        for constant in ("MAX_INDEX", "MAX_PLUGINS", "MAX_API_RESPONSE"):
-            with patch.object(c, constant, 0):
-                self.preserved()
+        with patch.object(c, "MAX_API_RESPONSE", 0):
+            self.preserved()
+
+    def test_plugin_limit_prefers_stars_then_id_and_writes_in_id_order(self):
+        def candidate(name, stars):
+            return {"id": name, "repository": name + "/plugins", "version": "1.0.0", "stars": stars}
+
+        entries = [candidate("b.test", 2), candidate("a.test", 2), candidate("z.test", 9)]
+        with patch.object(c, "candidates", return_value=entries), patch.object(c, "MAX_PLUGINS", 2):
+            self.assertEqual(self.collect(), [entries[1], entries[2]])
+        self.assertIn("b.test", self.log.getvalue())
+        self.assertIn("plugin limit", self.log.getvalue())
+
+    def test_size_limit_counts_utf8_and_formatting_and_skips_to_next_fit(self):
+        base = {"repository": REPO, "version": "1.0.0", "name": "測試", "screenshots": []}
+        small = {**base, "id": "acme.a", "stars": 1}
+        large = {**base, "id": "acme.b", "stars": 2, "screenshots": [".screenshots/one.jpg"]}
+        popular = {**base, "id": "acme.z", "stars": 3}
+        huge = {**base, "id": "acme.big", "stars": 4, "screenshots": [".screenshots/x.jpg"] * 20}
+        expected = (json.dumps({"plugins": [small, popular]}, ensure_ascii=False, indent=2) + "\n").encode()
+        with patch.object(c, "candidates", return_value=[small, large, popular, huge]):
+            with patch.object(c, "MAX_INDEX", len(expected)):
+                self.assertEqual(self.collect(), [small, popular])
+                self.assertEqual(self.path.read_bytes(), expected)
+            with patch.object(c, "MAX_INDEX", len(expected) - 1):
+                self.assertEqual(self.collect(), [popular])
+        self.assertIn("acme.b", self.log.getvalue())
+        self.assertIn("acme.big", self.log.getvalue())
+        self.assertIn("size limit", self.log.getvalue())
 
     def test_unchanged_catalog_is_neither_rewritten_nor_committed(self):
         self.data[SEARCH, 1] = search()

@@ -7,8 +7,10 @@ import re
 import sys
 import tempfile
 from collections import defaultdict
+from dataclasses import dataclass
 from http.client import HTTPException
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -29,6 +31,10 @@ class Incomplete(RuntimeError):
     """The previous catalog must survive any incomplete GitHub response."""
 
 
+class RepositoryError(RuntimeError):
+    """A missing or oversized resource affects only its repository or plugin."""
+
+
 def skip(repository, plugin, reason):
     # Keep filenames and malformed tags on one line and out of Actions commands.
     message = f"Skipping {repository} {plugin!a} ({reason})."
@@ -40,15 +46,24 @@ def request(path, accept="application/vnd.github+json"):
     token = os.environ.get("GITHUB_TOKEN")
     if token:
         req.add_unredirected_header("Authorization", f"Bearer {token}")
-    return urlopen(req)
+    try:
+        return urlopen(req)
+    except HTTPError as error:
+        error.close()
+        if path.startswith("repos/") and error.code in (404, 409):
+            raise RepositoryError(f"HTTP {error.code} for {path}") from error
+        raise
 
 
 def get_json(path, **params):
     with request(path + "?" + urlencode(params)) as response:
+        if response.status != 200:
+            raise Incomplete(f"HTTP {response.status} for {path}")
         data = response.read(MAX_API_RESPONSE + 1)
         length = response.headers.get("Content-Length")
-        if (len(data) > MAX_API_RESPONSE or response.status != 200
-                or length is not None and len(data) != int(length)):
+        if len(data) > MAX_API_RESPONSE and path.startswith("repos/"):
+            raise RepositoryError(f"response exceeds {MAX_API_RESPONSE} bytes for {path}")
+        if len(data) > MAX_API_RESPONSE or length is not None and len(data) != int(length):
             raise Incomplete(f"invalid or oversized response for {path}")
         return json.loads(data), 'rel="next"' in response.headers.get("Link", "")
 
@@ -106,7 +121,11 @@ def packages(repository):
         for _, version, number in sorted(versions, reverse=True):
             tag, filename = release.release_names({"id": plugin_id, "version": version})
             assets = pages(f"repos/{repository}/releases/{number}/assets")
-            matches = [a for a in assets if a["name"] == filename and a["state"] == "uploaded"]
+            try:
+                matches = [a for a in assets if a["name"] == filename and a["state"] == "uploaded"]
+            except RepositoryError as error:
+                skip(repository, tag, error)
+                break
             if len(matches) == 1:
                 yield plugin_id, version, tag, matches[0]
                 break
@@ -115,6 +134,8 @@ def packages(repository):
 
 def tag_files(repository, tag):
     tree, more = get_json(f"repos/{repository}/git/trees/refs/tags/{tag}", recursive=1)
+    if tree["truncated"] is True:
+        raise RepositoryError("GitHub truncated the file tree")
     if more or tree["truncated"] is not False or not isinstance(tree["tree"], list):
         raise Incomplete(f"incomplete file list for {repository} {tag}")
     files = {}
@@ -219,7 +240,11 @@ def entries(repository, stars):
     found = False
     for plugin_id, version, tag, asset in packages(repository):
         found = True
-        match = tagged_plugin(repository, plugin_id, version, tag, ids)
+        try:
+            match = tagged_plugin(repository, plugin_id, version, tag, ids)
+        except RepositoryError as error:
+            skip(repository, tag, error)
+            continue
         if not match:
             continue
         value, fields = match
@@ -229,7 +254,7 @@ def entries(repository, stars):
             continue
         try:
             digest = asset_hash(repository, asset)
-        except ValueError as error:
+        except (ValueError, RepositoryError) as error:
             skip(repository, tag, error)
             continue
         yield {**release.catalog_entry(value, asset["size"], digest, fields), "stars": stars}
@@ -237,9 +262,7 @@ def entries(repository, stars):
         skip(repository, "*", "no published plugin packages")
 
 
-def catalog():
-    plugins = {}
-    sizes = {}
+def candidates():
     for repo in pages("search/repositories", q=QUERY):
         name = repo["full_name"]
         stars = repo["stargazers_count"]
@@ -251,28 +274,63 @@ def catalog():
         owner, project = name.split("/")
         if owner.lower() == "nodihq":
             continue
-        for entry in entries(f"{owner.lower()}/{project}", stars):
+        try:
+            yield from entries(f"{owner.lower()}/{project}", stars)
+        except RepositoryError as error:
+            skip(name, "*", error)
+
+
+@dataclass
+class Candidate:
+    repository: str
+    version: str
+    stars: int
+    offset: int
+    size: int
+
+
+def catalog_bytes():
+    # Keep the serialized entries on disk until all star counts and duplicate
+    # IDs are known. A repository may contribute many large screenshot lists.
+    plugins = {}
+    with tempfile.TemporaryFile() as storage:
+        for entry in candidates():
             plugin_id = entry["id"]
             previous = plugins.get(plugin_id)
-            if previous and version_key(previous["version"]) >= version_key(entry["version"]):
-                skip(name, plugin_id, "duplicate ID")
+            if previous and version_key(previous.version) >= version_key(entry["version"]):
+                skip(entry["repository"], plugin_id, "duplicate ID")
                 continue
             if previous:
-                skip(previous["repository"], plugin_id, "duplicate ID with an older release")
-            plugins[plugin_id] = entry
-            if len(plugins) > MAX_PLUGINS:
-                raise Incomplete(f"community.json exceeds {MAX_PLUGINS} plugins")
-            # Bound retained screenshot lists before formatting the whole catalog.
-            sizes[plugin_id] = len(json.dumps(entry, ensure_ascii=False).encode())
-            if sum(sizes.values()) > MAX_INDEX:
-                raise Incomplete("community.json exceeds 1 MiB")
-    return {"plugins": [plugins[key] for key in sorted(plugins)]}
+                skip(previous.repository, plugin_id, "duplicate ID with an older release")
+            body = json.dumps(entry, ensure_ascii=False, indent=2).encode()
+            body = b"    " + body.replace(b"\n", b"\n    ")
+            plugins[plugin_id] = Candidate(entry["repository"], entry["version"], entry["stars"],
+                                           storage.tell(), len(body))
+            if len(body) <= MAX_INDEX:
+                storage.write(body)
+
+        prefix, separator, suffix = b'{\n  "plugins": [\n', b",\n", b"\n  ]\n}\n"
+        remaining = MAX_INDEX - len(prefix) - len(suffix)
+        selected = {}
+        for plugin_id in sorted(plugins, key=lambda key: (-plugins[key].stars, key)):
+            plugin = plugins[plugin_id]
+            size = plugin.size + (len(separator) if selected else 0)
+            if len(selected) >= MAX_PLUGINS:
+                skip(plugin.repository, plugin_id, "catalog plugin limit reached")
+            elif size > remaining:
+                skip(plugin.repository, plugin_id, "catalog size limit exceeded")
+            else:
+                remaining -= size
+                storage.seek(plugin.offset)
+                selected[plugin_id] = storage.read(plugin.size)
+
+    if not selected:
+        return b'{\n  "plugins": []\n}\n'
+    return prefix + separator.join(selected[key] for key in sorted(selected)) + suffix
 
 
 def update(path):
-    data = (json.dumps(catalog(), ensure_ascii=False, indent=2) + "\n").encode()
-    if len(data) > MAX_INDEX:
-        raise Incomplete("community.json exceeds 1 MiB")
+    data = catalog_bytes()
     if path.exists() and path.read_bytes() == data:
         return
     with tempfile.TemporaryDirectory(dir=path.parent) as staging:
