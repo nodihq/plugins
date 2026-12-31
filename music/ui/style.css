@@ -1,0 +1,110 @@
+[hidden] { display: none !important; }
+body { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+ui-tab { min-width: 0; padding-right: 0; }
+#search { flex: 1; min-width: 0; max-width: 380px; }
+header, .actions, .location, .sound, .transport, #now, .progress {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--space-2);
+}
+ui-pages { flex: 1; }
+ui-pages.instant { --motion: 0ms; }
+ui-page, main { display: flex; flex-direction: column; }
+main { flex: 1; min-height: 0; position: relative; overflow: hidden auto; }
+ui-page::part(header) { flex: none; }
+ui-page[name=library]::part(header) { box-sizing: border-box; min-height: 44px; padding: 6px var(--space-3); border: none; }
+header { flex: 1; }
+header h2, #path, .details > * {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+header small, .actions { flex: none; }
+.actions { margin-left: auto; }
+ui-page ui-empty { flex: 1; padding: var(--space-2); margin: 0 var(--space-2); }
+.rows { position: relative; flex: none; margin: 0 var(--space-2); }
+.rows ui-list-item { position: absolute; left: 0; right: 0; height: 52px; }
+.rows ui-list-item::part(row) { height: 50px; padding: 0 var(--space-2); gap: var(--space-2); }
+.rows ui-list-item::part(subtitle) { overflow: hidden; text-overflow: ellipsis; }
+.rows ui-list-item[data-drop]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  border-top: 2px solid var(--accent);
+}
+.rows ui-list-item[data-drop=after]::after { top: auto; bottom: 0; }
+.grip { cursor: grab; padding: 8px 2px; color: var(--text-secondary); }
+.tile {
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: var(--radius-s);
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
+  overflow: hidden;
+}
+.tile > * { grid-area: 1/1; }
+.tile img { width: 100%; height: 100%; object-fit: cover; min-width: 0; min-height: 0; }
+.tile img:not([src]) { visibility: hidden; }
+.tile svg { height: 18px; width: 18px; fill: currentColor; }
+footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: "song controls sound" "progress progress progress";
+  align-items: center;
+  gap: 6px var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-subtle);
+  border-top: 1px solid var(--border);
+}
+#now { grid-area: song; }
+#listen { grid-column: 1 / -1; grid-row: 4; justify-self: start; max-width: 100%; min-width: 0; }
+#listen::part(control) { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#artwork .tile { background: var(--surface); width: 42px; height: 42px; }
+.details { min-width: 0; }
+.transport { grid-area: controls; gap: var(--space-1); }
+.transport svg { height: 17px; width: 17px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#play::part(control) { border-radius: 50%; }
+ui-button[aria-pressed=true]::part(control) { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+#repeat { position: relative; }
+#repeat b { position: absolute; top: -3px; right: 1px; color: var(--accent); font-size: 10px; }
+.sound { grid-area: sound; justify-content: end; color: var(--text-secondary); }
+#output { min-width: 0; flex: 1; max-width: 240px; }
+#volume { width: min(95px, 55%); min-width: 0; }
+#output:not([hidden]) ~ #volume { width: clamp(54px, 9vw, 95px); flex: none; }
+.progress { grid-area: progress; font-variant-numeric: tabular-nums; }
+#seek { flex: 1; min-width: 0; }
+#edit-form, .picker-body { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--space-2); width: 100%; }
+#device, #target, #name { width: 100%; }
+#directories { height: clamp(72px, 35vh, 240px); overflow: auto; }
+#dirs ui-list-item::part(row) { padding: 0 var(--space-1); }
+@media (max-width: 590px) {
+  footer {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "song sound" "controls controls" "progress progress";
+    gap: 2px var(--space-2);
+  }
+  .transport { justify-content: center; gap: var(--space-3); }
+  #artwork .tile { height: 34px; width: 34px; }
+  .sound { width: 148px; }
+}
+@media (max-width: 840px) {
+  footer:has(#output:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+    grid-template-areas: "song sound" "controls controls" "progress progress";
+    gap: 2px var(--space-2);
+  }
+  .sound:has(#output:not([hidden])) { width: auto; }
+  footer:has(#output:not([hidden])) .transport { justify-content: center; }
+}
+@media (max-width: 510px) {
+  #output:not([hidden]) + ui-icon { display: none; }
+}

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tasks</title>
+    <link rel="stylesheet" href="/sdk/app.css" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="/sdk/ui.js"></script>
+  </head>
+  <body>
+    <ui-empty id="loading">Loading tasks…</ui-empty>
+    <ui-banner id="warning" variant="caution" hidden>
+      <span id="warning-text"></span>
+      <ui-button id="review" size="small" slot="actions">View completed</ui-button>
+      <ui-button id="retry" size="small" slot="actions">Try again</ui-button>
+    </ui-banner>
+    <ui-split id="workspace" default-width="178" hidden>
+      <nav slot="sidebar" aria-label="Lists" class="scroll">
+        <ui-list id="views" compact>
+          <ui-list-item interactive data-key="today">
+            <ui-icon name="calendar" slot="icon"></ui-icon>Today<span slot="end"></span>
+          </ui-list-item>
+          <ui-list-item interactive data-key="all">
+            <ui-icon name="list-checks" slot="icon"></ui-icon>All<span slot="end"></span>
+          </ui-list-item>
+          <ui-list-item interactive data-key="completed">
+            <ui-icon name="circle-check" slot="icon"></ui-icon>Completed<span slot="end"></span>
+          </ui-list-item>
+        </ui-list>
+        <div class="lists-heading">
+          <h3>Lists</h3>
+          <ui-button id="new-list" icon size="small" aria-label="New list" title="New list">
+            <ui-icon name="plus"></ui-icon>
+          </ui-button>
+        </div>
+        <ui-list id="lists" compact></ui-list>
+      </nav>
+      <main>
+        <header>
+          <div class="heading">
+            <h1 id="heading" dir="auto" tabindex="-1"></h1>
+            <ui-menu-button id="list-menu" icon aria-label="List options" title="List options" hidden>
+              <ui-icon name="ellipsis"></ui-icon>
+              <ui-menu-item value="rename" shortcut="F2">Rename…</ui-menu-item>
+              <ui-divider></ui-divider>
+              <ui-menu-item value="delete" danger>Delete list</ui-menu-item>
+            </ui-menu-button>
+          </div>
+          <form id="add">
+            <ui-input id="new-title" placeholder="Add a task" aria-label="New task" autocomplete="off"></ui-input>
+            <ui-button icon type="submit" variant="primary" aria-label="Add task" title="Add task">
+              <ui-icon name="plus"></ui-icon>
+            </ui-button>
+          </form>
+        </header>
+        <section id="rows" class="scroll" aria-labelledby="heading">
+          <div id="active"></div>
+          <ui-empty id="empty" hidden></ui-empty>
+          <div id="completed-bar" hidden>
+            <ui-button variant="text" size="small" id="disclosure" aria-expanded="false">
+              <ui-icon id="arrow" name="chevron-right" size="14"></ui-icon>
+              <span id="completed-label"></span>
+            </ui-button>
+            <ui-button variant="text" size="small" id="clear" title="Clear completed tasks">Clear</ui-button>
+          </div>
+          <div id="finished" hidden></div>
+        </section>
+        <form id="editor" aria-label="Task details" hidden>
+          <p role="status" id="changed" hidden></p>
+          <ui-field id="title-field" label="Title"><ui-input id="title" required></ui-input></ui-field>
+          <div class="fields">
+            <ui-field label="Due date"><ui-input type="date" id="date" max="9999-12-31"></ui-input></ui-field>
+            <ui-field label="Time"><ui-input type="time" id="time"></ui-input></ui-field>
+            <ui-field label="List"><ui-select id="list"></ui-select></ui-field>
+          </div>
+          <ui-field label="Notes"><ui-textarea id="notes" aria-label="Notes" rows="2"></ui-textarea></ui-field>
+          <div class="actions">
+            <ui-button id="delete-task" icon aria-label="Delete task" title="Delete task">
+              <ui-icon name="trash"></ui-icon>
+            </ui-button>
+            <ui-button id="cancel" variant="text">Cancel</ui-button>
+            <ui-button type="submit" variant="primary" id="save">Save</ui-button>
+          </div>
+        </form>
+      </main>
+    </ui-split>
+    <ui-dialog id="list-dialog" heading="New list">
+      <form id="name-form">
+        <ui-field id="name-field" label="Name">
+          <ui-input id="name" required autofocus autocomplete="off"></ui-input>
+        </ui-field>
+      </form>
+      <ui-button slot="actions" id="cancel-name">Cancel</ui-button>
+      <ui-button slot="actions" type="submit" form="name-form" variant="primary" id="save-name">Create</ui-button>
+    </ui-dialog>
+    <template id="list-item">
+      <ui-list-item interactive>
+        <ui-icon slot="icon" class="grip" name="list" size="15"></ui-icon>
+        <span class="title" dir="auto"></span>
+        <span slot="end"></span>
+      </ui-list-item>
+    </template>
+    <template id="task-item">
+      <div class="task">
+        <ui-checkbox></ui-checkbox>
+        <ui-list-item interactive>
+          <span class="title" dir="auto"></span>
+          <span class="meta" slot="subtitle">
+            <span class="due"></span><span class="source"></span><ui-icon name="file-text" size="12" aria-label="Has notes"></ui-icon>
+          </span>
+          <ui-icon slot="end" class="grip" name="grip-vertical" size="15" title="Drag to move"></ui-icon>
+        </ui-list-item>
+      </div>
+    </template>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

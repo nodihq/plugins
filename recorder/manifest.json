@@ -1,0 +1,269 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "nodihq.recorder",
+  "name": "Recorder",
+  "author": "Nodi HQ",
+  "category": "media",
+  "description": "Record microphones and system audio, listen across devices and play audio for other apps.",
+  "version": "1.1.2",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "ui/index.html",
+      "size": {
+        "width": 420,
+        "height": 540
+      },
+      "minSize": {
+        "width": 300,
+        "height": 330
+      },
+      "multiple": true,
+      "ports": {
+        "source": {
+          "direction": "output",
+          "label": "Source",
+          "type": "nodihq.recorder/source"
+        }
+      }
+    }
+  },
+  "permissions": {
+    "devices": true,
+    "microphone": true,
+    "internet": false,
+    "systemAccess": "always",
+    "capabilities": [
+      {
+        "name": "system.files",
+        "version": 1,
+        "operations": [
+          "roots",
+          "list",
+          "stat",
+          "read",
+          "write",
+          "copy"
+        ]
+      }
+    ]
+  },
+  "backend": {
+    "type": "native",
+    "main": {
+      "linux/amd64": [
+        "native/linux-amd64/recorder"
+      ],
+      "linux/arm64": [
+        "native/linux-arm64/recorder"
+      ],
+      "darwin/amd64": [
+        "native/darwin-amd64/recorder"
+      ],
+      "darwin/arm64": [
+        "native/darwin-arm64/recorder"
+      ],
+      "windows/amd64": [
+        "native/windows-amd64/recorder.exe"
+      ]
+    },
+    "needs": "",
+    "events": [],
+    "alwaysRunning": true,
+    "operations": {
+      "devices": {
+        "description": "List available inputs and outputs",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": true
+      },
+      "capture": {
+        "description": "Capture signed 16-bit PCM from an input",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": true,
+        "public": true
+      },
+      "play": {
+        "description": "Play files or a live input on this device",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": true
+      },
+      "control": {
+        "description": "Control a playback session",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": true
+      },
+      "items": {
+        "description": "Get the queue and playback order",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": true
+      },
+      "watch": {
+        "description": "Follow playback sessions",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": true,
+        "public": true
+      },
+      "offer": {
+        "description": "Register an active browser microphone and follow requests for audio",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": true,
+        "public": false
+      },
+      "browser": {
+        "description": "Share a temporary browser input",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": true,
+        "public": false
+      },
+      "ready": {
+        "description": "Wait for the browser input to be ready",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": false
+      },
+      "activity": {
+        "description": "Follow recording status and input levels",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": true,
+        "public": false
+      },
+      "record": {
+        "description": "Start a recording",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "finish": {
+        "description": "Save and stop a recording",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "folder": {
+        "description": "Choose where future recordings are saved",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "list": {
+        "description": "List recordings in the selected folder",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": false
+      },
+      "rename": {
+        "description": "Rename a recording",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "delete": {
+        "description": "Delete a recording",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      }
+    }
+  }
+}

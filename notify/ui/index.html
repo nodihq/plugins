@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Notify</title>
+    <link rel="stylesheet" href="/sdk/app.css" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="/sdk/ui.js"></script>
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <ui-toolbar>
+      <ui-icon name="laptop"></ui-icon>
+      <span id="device-name"></span>
+      <ui-select id="device" aria-label="Device" hidden></ui-select>
+      <ui-button slot="end" id="refresh" icon variant="text" title="Refresh" aria-label="Refresh">
+        <ui-icon name="refresh-cw"></ui-icon>
+      </ui-button>
+      <ui-button slot="end" id="add" variant="primary" hidden>
+        <ui-icon name="plus"></ui-icon>Add channel
+      </ui-button>
+    </ui-toolbar>
+    <ui-tabs id="tabs" value="channels" aria-label="Notify">
+      <ui-tab value="channels">Channels</ui-tab>
+      <ui-tab value="history">History</ui-tab>
+    </ui-tabs>
+    <main id="content" aria-live="polite">
+      <ui-empty>Loading…</ui-empty>
+    </main>
+
+    <template id="channel-row">
+      <ui-list-item interactive>
+        <ui-icon slot="icon" size="19"></ui-icon>
+        <span class="name"></span>
+        <span slot="subtitle"><span class="type"></span><ui-badge variant="accent">Default</ui-badge></span>
+        <ui-button slot="end" size="small">Send test</ui-button>
+        <ui-menu-button slot="end" icon aria-label="Channel actions" variant="text">
+          <ui-icon name="ellipsis"></ui-icon>
+          <ui-menu-item value="edit">Edit…</ui-menu-item>
+          <ui-menu-item value="make-default">Make default</ui-menu-item>
+          <ui-divider></ui-divider>
+          <ui-menu-item value="remove" danger>Delete</ui-menu-item>
+        </ui-menu-button>
+      </ui-list-item>
+    </template>
+
+    <template id="record-row">
+      <li>
+        <div class="line"><h3></h3><ui-status></ui-status></div>
+        <div class="secondary"><span></span> · <time></time></div>
+        <p class="reason"></p>
+      </li>
+    </template>
+
+    <ui-dialog id="editor" heading="Add channel">
+      <form id="channel-form" autocomplete="off" novalidate>
+        <div class="pair">
+          <ui-field label="Name"><ui-input id="name" autofocus></ui-input></ui-field>
+          <ui-field label="Type">
+            <ui-select id="type" value="bark">
+              <option value="bark">Bark</option>
+              <option value="webhook">Webhook</option>
+              <option value="email">Email</option>
+            </ui-select>
+          </ui-field>
+        </div>
+        <section id="bark">
+          <ui-field label="Server">
+            <ui-input id="bark-server" type="url" value="https://api.day.app" spellcheck="false"></ui-input>
+          </ui-field>
+          <ui-field label="Device key">
+            <ui-input type="password" id="key" autocomplete="off"></ui-input>
+          </ui-field>
+        </section>
+        <section id="webhook" hidden>
+          <ui-field label="Webhook URL">
+            <ui-input id="address" type="password" autocomplete="off" spellcheck="false" inputmode="url"></ui-input>
+          </ui-field>
+          <ui-field label="Method">
+            <ui-select id="method" value="POST">
+              <option>POST</option>
+              <option>PUT</option>
+              <option>GET</option>
+            </ui-select>
+          </ui-field>
+          <div>
+            <div class="line">
+              <h3>Headers</h3>
+              <ui-button id="add-header" size="small" variant="text"><ui-icon name="plus"></ui-icon>Add header</ui-button>
+            </div>
+            <div id="headers"></div>
+          </div>
+          <ui-field id="template-field" label="JSON body" hint='Use {{title}}, {{text}} and {{url}} inside quoted strings.'>
+            <ui-textarea id="template" rows="4" aria-label="JSON body" spellcheck="false"></ui-textarea>
+          </ui-field>
+        </section>
+        <section id="email" hidden>
+          <ui-field label="SMTP server">
+            <ui-input id="smtp-server" placeholder="smtp.example.org" spellcheck="false"></ui-input>
+          </ui-field>
+          <div class="pair">
+            <ui-field label="Encryption">
+              <ui-select id="encryption" value="TLS">
+                <option>TLS</option>
+                <option>STARTTLS</option>
+                <option>None</option>
+              </ui-select>
+            </ui-field>
+            <ui-field label="Port">
+              <ui-input id="port" type="number" min="1" max="65535" value="465"></ui-input>
+            </ui-field>
+          </div>
+          <ui-field label="Account">
+            <ui-input id="account" spellcheck="false"></ui-input>
+          </ui-field>
+          <ui-field id="secret-field" label="Password or app code">
+            <ui-input id="secret" type="password" autocomplete="off"></ui-input>
+          </ui-field>
+          <ui-field label="From">
+            <ui-input id="from" placeholder="Same as account" spellcheck="false"></ui-input>
+          </ui-field>
+          <ui-field label="To" hint="Separate addresses with commas.">
+            <ui-input id="to" spellcheck="false"></ui-input>
+          </ui-field>
+        </section>
+        <ui-banner variant="danger" role="alert" hidden id="form-error"></ui-banner>
+      </form>
+      <ui-button slot="actions" id="cancel">Cancel</ui-button>
+      <ui-button slot="actions" id="save" variant="primary" type="submit" form="channel-form">Save</ui-button>
+    </ui-dialog>
+
+    <template id="header-row">
+      <div class="header">
+        <ui-input placeholder="Name" aria-label="Header name" spellcheck="false"></ui-input>
+        <ui-input placeholder="Value" type="password" aria-label="Header value" autocomplete="off"></ui-input>
+        <ui-button icon variant="text" aria-label="Remove header"><ui-icon name="x"></ui-icon></ui-button>
+      </div>
+    </template>
+  </body>
+</html>

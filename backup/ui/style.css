@@ -1,0 +1,127 @@
+html, body { height: 100%; overflow: hidden; }
+[hidden] { display: none !important; }
+aside, main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+aside { --_ui-control-bg: var(--surface); }
+header, footer, .row, .folder-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+header, footer { padding: var(--space-2) var(--space-3); }
+header { padding-left: var(--space-4); }
+footer { border-top: 1px solid var(--border); }
+.scroll, article, .browser {
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.scroll { padding: 0 var(--space-2); }
+#unavailable:not(:empty) {
+  padding: var(--space-3) var(--space-2);
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+#unavailable p { margin: var(--space-2) 0; }
+#unavailable h3 { color: var(--text-secondary); font-size: var(--text-s); }
+#empty { margin: auto; }
+#empty ui-icon { display: block; margin: 0 auto var(--space-2); color: var(--accent); }
+article { padding: var(--space-4) var(--space-5); container-type: inline-size; }
+h1, code, small, .row > *, .folder-row > * { min-width: 0; }
+h1, code, small, #question { overflow-wrap: anywhere; }
+code, small { display: block; }
+code { white-space: pre-wrap; color: var(--text-secondary); unicode-bidi: plaintext; }
+#title { unicode-bidi: plaintext; }
+dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+  margin: var(--space-4) 0;
+}
+dt { color: var(--text-secondary); }
+dd { margin: 0; }
+.actions, .summary, .form, .history { flex-wrap: wrap; }
+.actions { justify-content: start; }
+ui-button, ui-menu-button { flex: none; }
+#live {
+  margin-top: var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+  background: var(--surface-subtle);
+  padding: var(--space-3);
+  border-radius: var(--radius-m);
+}
+#rate, #amount, .totals { font-variant-numeric: tabular-nums; }
+#rate, #amount { color: var(--text-secondary); font-size: var(--text-s); }
+hr { margin-block: var(--space-4); }
+#history { max-width: 100%; }
+#result { margin-top: var(--space-3); display: grid; gap: var(--space-3); }
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.summary > small { margin-left: auto; }
+.totals {
+  flex: 1 0 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  background: var(--surface-subtle);
+  padding: var(--space-3);
+  border-radius: var(--radius-m);
+}
+.totals strong { font-size: var(--text-l); }
+.issue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border);
+  padding-block: var(--space-2);
+}
+.issue code { flex: 1 1 120px; color: var(--text); }
+.issue small { max-width: 100%; }
+#result section > small { padding-top: var(--space-2); }
+.stack {
+  width: min(390px, 100%, calc(100vw - 72px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  overflow-wrap: anywhere;
+}
+.form { align-items: end; }
+.form ui-field { flex: 1 1 100px; }
+.form ui-select, ui-field ui-input, ui-field ui-select { width: 100%; min-width: 0; }
+.folder-row {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-2);
+}
+.folder-row strong { display: block; margin-bottom: var(--space-1); }
+#path, #location { flex: 1; }
+.browser {
+  height: clamp(116px, 34vh, 245px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  padding: var(--space-1);
+}
+.browser ui-icon { color: var(--accent); }
+#question { max-width: 350px; }
+@container (max-width: 335px) {
+  dl { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+  dd { margin-bottom: var(--space-2); }
+  dt { font-size: var(--text-s); }
+  .totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .summary > small { margin-left: 0; }
+}
+@media (max-width: 610px) {
+  article { padding: var(--space-3); }
+}

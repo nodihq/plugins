@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Disk Usage</title>
+  <link rel="stylesheet" href="/sdk/app.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="/sdk/ui.js"></script>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <ui-toolbar variant="subtle">
+    <ui-select id="device" aria-label="Device"></ui-select>
+    <ui-input id="path" aria-label="Disk or folder" placeholder="Disk or folder path" spellcheck="false"></ui-input>
+    <ui-button id="browse" icon aria-label="Browse folders" title="Browse folders"><ui-icon name="folder-open"></ui-icon></ui-button>
+    <ui-button slot="end" id="scan" variant="primary" disabled>Scan</ui-button>
+    <ui-button slot="end" id="cancel" hidden>Cancel</ui-button>
+  </ui-toolbar>
+  <section id="space" hidden>
+    <ui-icon name="hard-drive"></ui-icon>
+    <span id="capacity"></span>
+    <ui-progress id="used" aria-label="Disk space used"></ui-progress>
+  </section>
+  <main>
+    <section id="picker">
+      <div id="places">
+        <ui-button id="up" icon aria-label="Up one folder" title="Up one folder"><ui-icon name="arrow-up"></ui-icon></ui-button>
+        <span class="truncate" id="location"></span>
+        <ui-button id="roots" variant="text">Disks &amp; home</ui-button>
+      </div>
+      <div id="browser" class="scroll">
+        <ui-list id="folders"></ui-list>
+        <ui-empty id="pick-empty">Choose a device to see its disks.</ui-empty>
+        <ui-button id="more" hidden>Show more</ui-button>
+      </div>
+    </section>
+    <section id="scanning" hidden>
+      <ui-icon name="hard-drive" size="32"></ui-icon>
+      <h2>Scanning…</h2>
+      <span class="truncate" id="current"></span>
+      <ui-progress aria-label="Scanning"></ui-progress>
+      <p id="counts"></p>
+    </section>
+    <section id="results" hidden>
+      <ui-tabs id="tabs" value="usage">
+        <ui-tab value="usage">Folders</ui-tab>
+        <ui-tab value="largest">Largest files</ui-tab>
+      </ui-tabs>
+      <ui-toolbar id="actions">
+        <ui-button id="back" icon title="Up one folder" aria-label="Up one folder"><ui-icon name="arrow-up"></ui-icon></ui-button>
+        <span class="truncate" id="selection"></span>
+        <ui-button slot="end" id="copy"><ui-icon name="copy"></ui-icon>Copy path</ui-button>
+        <ui-button slot="end" id="delete" variant="danger"><ui-icon name="trash"></ui-icon>Delete</ui-button>
+      </ui-toolbar>
+      <ui-split id="usage" width="320">
+        <div id="sidebar" slot="sidebar">
+          <ui-tree id="tree" aria-label="Folders and files by size"></ui-tree>
+          <ui-empty id="tree-empty" hidden>No files</ui-empty>
+        </div>
+        <div id="map">
+          <canvas aria-label="Space used by folder and file. Use the tree for keyboard navigation."></canvas>
+          <div id="outline" hidden></div>
+          <ui-empty id="map-empty" hidden></ui-empty>
+          <div id="tooltip" hidden></div>
+        </div>
+      </ui-split>
+      <div id="largest" class="scroll" hidden>
+        <ui-list id="files"></ui-list>
+        <ui-empty id="files-empty" hidden>No files</ui-empty>
+      </div>
+      <ui-statusbar>
+        <span class="truncate" id="total"></span>
+        <ui-button slot="end" variant="text" size="small" id="skipped" hidden></ui-button>
+        <ui-button slot="end" variant="text" size="small" id="failed" hidden></ui-button>
+      </ui-statusbar>
+    </section>
+  </main>
+  <ui-dialog id="confirm" heading="Delete permanently?">
+    <p id="target"></p>
+    <p id="details"></p>
+    <p>This permanently deletes the selected item and its contents without using the Trash or Recycle Bin.</p>
+    <ui-button slot="actions" id="keep">Cancel</ui-button>
+    <ui-button slot="actions" id="erase" variant="danger">Delete permanently</ui-button>
+  </ui-dialog>
+  <ui-dialog id="problems">
+    <div class="scroll" id="issues"></div>
+    <ui-button slot="actions" id="next" hidden>Show more</ui-button>
+    <ui-button slot="actions" id="close">Close</ui-button>
+  </ui-dialog>
+</body>
+</html>

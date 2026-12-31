@@ -1,0 +1,136 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "nodihq.requests",
+  "name": "Requests",
+  "author": "Nodi HQ",
+  "category": "developer-tools",
+  "description": "Send HTTP requests from a device and inspect the responses.",
+  "version": "1.1.2",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "ui/index.html",
+      "size": {
+        "width": 980,
+        "height": 720
+      },
+      "minSize": {
+        "width": 380,
+        "height": 420
+      },
+      "multiple": false,
+      "close": "ask",
+      "ports": {}
+    }
+  },
+  "permissions": {
+    "devices": true,
+    "internet": true,
+    "systemAccess": "login",
+    "capabilities": [
+      {
+        "name": "system.files",
+        "version": 1,
+        "operations": [
+          "roots",
+          "list",
+          "write"
+        ]
+      }
+    ]
+  },
+  "backend": {
+    "type": "native",
+    "needs": "",
+    "main": {
+      "linux/amd64": [
+        "native/linux-amd64/requests"
+      ],
+      "linux/arm64": [
+        "native/linux-arm64/requests"
+      ],
+      "darwin/amd64": [
+        "native/darwin-amd64/requests"
+      ],
+      "darwin/arm64": [
+        "native/darwin-arm64/requests"
+      ],
+      "windows/amd64": [
+        "native/windows-amd64/requests.exe"
+      ]
+    },
+    "events": [],
+    "alwaysRunning": false,
+    "operations": {
+      "send": {
+        "description": "Send an HTTP request and retain its response while the tab is open",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": true,
+        "public": false
+      },
+      "download": {
+        "description": "Stream the full response body to its caller",
+        "input": { "type": "object" },
+        "output": { "type": "object" },
+        "effects": false,
+        "twoWay": true,
+        "public": false
+      },
+      "save": {
+        "description": "Write a response to a file",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "history": {
+        "description": "Read recent requests on this device",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": false
+      },
+      "presence": {
+        "description": "Check which private fields are stored on this device",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": false
+      },
+      "store": {
+        "description": "Update private fields on this device",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Processes</title>
+    <link rel="stylesheet" href="/sdk/app.css">
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="/sdk/ui.js"></script>
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <ui-toolbar>
+      <ui-select id="device" aria-label="Device" disabled></ui-select>
+      <ui-input id="search" type="search" aria-label="Search" placeholder="Search name, PID or command"></ui-input>
+      <ui-button id="refresh" slot="end" icon aria-label="Refresh services" title="Refresh services" hidden>
+        <ui-icon name="refresh-cw"></ui-icon>
+      </ui-button>
+    </ui-toolbar>
+    <ui-tabs id="tabs" value="processes" aria-label="View">
+      <ui-tab value="processes">Processes</ui-tab>
+      <ui-tab value="services">Services</ui-tab>
+    </ui-tabs>
+    <main>
+      <div id="table" tabindex="0" role="grid" aria-label="Processes">
+        <div id="head" class="line" role="row"></div>
+        <div id="rows" role="rowgroup"></div>
+      </div>
+      <ui-empty id="empty">
+        <span id="message">Loading…</span>
+        <ui-button id="retry" slot="actions" hidden>Try again</ui-button>
+      </ui-empty>
+    </main>
+    <section id="selection">
+      <div id="summary">
+        <div id="name"></div>
+        <div id="detail"></div>
+      </div>
+      <div id="actions">
+        <ui-button id="end" disabled>End</ui-button>
+        <ui-button id="force" variant="danger" disabled>Force end</ui-button>
+        <ui-button id="start" hidden disabled>Start</ui-button>
+        <ui-button id="stop" hidden disabled>Stop</ui-button>
+        <ui-button id="restart" hidden disabled>Restart</ui-button>
+      </div>
+    </section>
+    <ui-statusbar>
+      <span id="count"></span>
+      <span id="note" slot="end">100% CPU = one core</span>
+    </ui-statusbar>
+  </body>
+</html>

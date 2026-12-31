@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docker</title>
+  <link rel="stylesheet" href="/sdk/app.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="/sdk/ui.js"></script>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <ui-pages id="nav">
+    <ui-page id="browser" name="browser">
+      <ui-tabs id="tabs" value="containers" aria-label="Docker">
+        <ui-tab value="containers">Containers</ui-tab>
+        <ui-tab value="images">Images</ui-tab>
+      </ui-tabs>
+      <ui-toolbar>
+        <ui-select id="device" aria-label="Device"></ui-select>
+        <ui-input id="search" type="search" placeholder="Search containers" aria-label="Search"></ui-input>
+        <ui-button id="refresh" slot="end" icon variant="text" aria-label="Refresh" title="Refresh">
+          <ui-icon name="refresh-cw"></ui-icon>
+        </ui-button>
+      </ui-toolbar>
+      <div id="list" tabindex="0"></div>
+      <ui-empty id="empty">
+        <span id="message" role="status">Loading…</span>
+        <ui-button slot="actions" id="retry" hidden>Try again</ui-button>
+      </ui-empty>
+      <ui-statusbar>
+        <span class="clip" id="summary"></span>
+        <ui-button size="small" id="unused" slot="end" hidden>Remove unused</ui-button>
+      </ui-statusbar>
+    </ui-page>
+
+    <ui-page id="detail" name="detail">
+      <div slot="header" class="detail-header">
+        <h3 id="title" class="clip"></h3>
+        <ui-button id="copy" disabled><ui-icon name="copy"></ui-icon>Copy</ui-button>
+        <ui-button id="download" disabled icon aria-label="Download" title="Download"><ui-icon name="download"></ui-icon></ui-button>
+      </div>
+      <ui-toolbar id="log-tools" variant="subtle">
+        <ui-input type="search" id="find" placeholder="Filter logs" aria-label="Filter logs"></ui-input>
+        <ui-button id="follow" slot="end">Pause scrolling</ui-button>
+      </ui-toolbar>
+      <form id="run-form" hidden>
+        <ui-input id="command" aria-label="Shell command" placeholder="Run a command with sh" spellcheck="false" autocomplete="off"></ui-input>
+        <ui-button id="run" type="submit" variant="primary" disabled>Run</ui-button>
+        <ui-button id="stop" variant="danger" hidden>Stop</ui-button>
+      </form>
+      <pre id="output" tabindex="0" aria-label="Output"></pre>
+      <ui-statusbar>
+        <span id="status" role="status"></span>
+        <ui-button slot="end" id="reconnect" size="small" hidden>Try again</ui-button>
+      </ui-statusbar>
+    </ui-page>
+  </ui-pages>
+
+  <template id="container-row">
+    <article class="container">
+      <div class="identity">
+        <strong class="name clip"></strong>
+        <span class="image clip secondary"></span>
+      </div>
+      <div class="state">
+        <ui-status><span class="clip"></span></ui-status>
+        <span class="ports clip secondary"></span>
+      </div>
+      <div class="metrics secondary">
+        <span><ui-icon name="cpu" size="14"></ui-icon><span class="cpu"></span></span>
+        <span><ui-icon name="memory-stick" size="14"></ui-icon><span class="memory clip"></span></span>
+      </div>
+      <div class="tools">
+        <ui-button data-action="logs" variant="text" icon aria-label="Logs" title="Logs"><ui-icon name="file-text"></ui-icon></ui-button>
+        <ui-button data-action="run" variant="text" icon aria-label="Run command" title="Run command"><ui-icon name="square-terminal"></ui-icon></ui-button>
+        <ui-menu-button icon variant="text" aria-label="Container actions" title="Container actions">
+          <ui-icon name="ellipsis"></ui-icon>
+          <ui-menu-item value="start">Start</ui-menu-item>
+          <ui-menu-item value="stop">Stop</ui-menu-item>
+          <ui-menu-item value="restart">Restart</ui-menu-item>
+          <ui-divider></ui-divider>
+          <ui-menu-item value="rm" danger>Remove</ui-menu-item>
+        </ui-menu-button>
+      </div>
+    </article>
+  </template>
+
+  <template id="image-row">
+    <article class="image-row">
+      <div class="identity">
+        <strong class="name"></strong>
+        <code class="secondary"></code>
+      </div>
+      <ui-status></ui-status>
+      <span class="size"></span>
+      <ui-button data-action="remove" icon variant="text" aria-label="Remove image" title="Remove image"><ui-icon name="trash"></ui-icon></ui-button>
+    </article>
+  </template>
+
+  <ui-dialog id="confirm" heading="Remove images">
+    <p id="description"></p>
+    <ul id="targets"></ul>
+    <ui-button id="cancel" slot="actions">Cancel</ui-button>
+    <ui-button id="remove" slot="actions" variant="danger">Remove</ui-button>
+  </ui-dialog>
+</body>
+</html>

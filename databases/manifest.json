@@ -1,0 +1,181 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "nodihq.databases",
+  "name": "Databases",
+  "author": "Nodi HQ",
+  "category": "developer-tools",
+  "description": "Browse databases, edit tables, run SQL and export results from your devices.",
+  "version": "1.1.2",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "ui/index.html",
+      "size": {
+        "width": 1040,
+        "height": 690
+      },
+      "minSize": {
+        "width": 650,
+        "height": 420
+      },
+      "multiple": true,
+      "close": "ask",
+      "opens": [
+        "db",
+        "sqlite",
+        "sqlite3"
+      ],
+      "ports": {}
+    }
+  },
+  "permissions": {
+    "devices": true,
+    "internet": true,
+    "systemAccess": "login",
+    "capabilities": [
+      {
+        "name": "system.files",
+        "version": 1,
+        "operations": [
+          "roots",
+          "list",
+          "write"
+        ]
+      }
+    ]
+  },
+  "backend": {
+    "type": "native",
+    "main": {
+      "linux/amd64": [
+        "native/linux-amd64/databases"
+      ],
+      "linux/arm64": [
+        "native/linux-arm64/databases"
+      ],
+      "darwin/amd64": [
+        "native/darwin-amd64/databases"
+      ],
+      "darwin/arm64": [
+        "native/darwin-arm64/databases"
+      ],
+      "windows/amd64": [
+        "native/windows-amd64/databases.exe"
+      ]
+    },
+    "needs": "",
+    "events": [],
+    "alwaysRunning": false,
+    "operations": {
+      "connections": {
+        "description": "Lists saved connections on this device",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": false
+      },
+      "test": {
+        "description": "Checks connection settings",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": false
+      },
+      "store": {
+        "description": "Saves connection settings on this device",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "remove": {
+        "description": "Removes a saved connection",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "browse": {
+        "description": "Reads the catalog or a table page",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": true,
+        "public": false
+      },
+      "value": {
+        "description": "Reads a complete cell from an open result",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": true,
+        "public": false
+      },
+      "query": {
+        "description": "Runs SQL in a dedicated session",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": true,
+        "public": false
+      },
+      "save": {
+        "description": "Applies pending table changes",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": true,
+        "public": false
+      },
+      "export": {
+        "description": "Writes table or query data to a CSV file",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": true,
+        "public": false
+      }
+    }
+  }
+}

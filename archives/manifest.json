@@ -1,0 +1,118 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "nodihq.archives",
+  "name": "Archives",
+  "version": "1.1.2",
+  "author": "Nodi HQ",
+  "category": "utilities",
+  "description": "Browse and extract archives across devices. Create ZIP and tar.gz files.",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "ui/index.html",
+      "size": {
+        "width": 714,
+        "height": 510
+      },
+      "minSize": {
+        "width": 380,
+        "height": 316
+      },
+      "multiple": true,
+      "close": "ask",
+      "ports": {},
+      "opens": [
+        "zip",
+        "tar",
+        "gz",
+        "tgz",
+        "xz",
+        "txz",
+        "zst",
+        "7z",
+        "rar"
+      ]
+    }
+  },
+  "permissions": {
+    "devices": true,
+    "internet": false,
+    "systemAccess": "login",
+    "capabilities": [
+      {
+        "name": "system.files",
+        "version": 1,
+        "operations": [
+          "roots",
+          "list",
+          "stat",
+          "read",
+          "mkdir",
+          "write"
+        ]
+      }
+    ]
+  },
+  "backend": {
+    "type": "native",
+    "main": {
+      "linux/amd64": [
+        "native/linux-amd64/archives"
+      ],
+      "linux/arm64": [
+        "native/linux-arm64/archives"
+      ],
+      "darwin/amd64": [
+        "native/darwin-amd64/archives"
+      ],
+      "darwin/arm64": [
+        "native/darwin-arm64/archives"
+      ],
+      "windows/amd64": [
+        "native/windows-amd64/archives.exe"
+      ]
+    },
+    "needs": "",
+    "events": [],
+    "alwaysRunning": false,
+    "operations": {
+      "browse": {
+        "description": "Lists archive contents in pages",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": true,
+        "public": false
+      },
+      "extract": {
+        "description": "Extracts files to a folder on a device",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": true,
+        "public": false
+      },
+      "create": {
+        "description": "Creates a ZIP or tar.gz archive",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": true,
+        "public": false
+      }
+    }
+  }
+}

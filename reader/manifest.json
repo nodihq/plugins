@@ -1,0 +1,56 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "nodihq.reader",
+  "version": "1.1.2",
+  "name": "Reader",
+  "author": "Nodi HQ",
+  "category": "productivity",
+  "description": "Read PDFs and EPUB books on your devices and pick up where you left off.",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "ui/index.html",
+      "size": { "width": 880, "height": 720 },
+      "minSize": { "width": 380, "height": 340 },
+      "multiple": true,
+      "dropped": true,
+      "opens": ["pdf", "epub"],
+      "ports": {}
+    }
+  },
+  "permissions": {
+    "devices": true,
+    "internet": false,
+    "systemAccess": "login",
+    "capabilities": [
+      { "name": "system.files", "version": 1, "operations": ["stat", "list", "roots", "read"] }
+    ]
+  },
+  "backend": {
+    "type": "javascript",
+    "main": "backend/main.js",
+    "events": [],
+    "alwaysRunning": false,
+    "operations": {
+      "range": {
+        "description": "Reads a range of bytes from a document",
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["device", "path", "offset", "length"],
+          "properties": {
+            "device": { "type": "string", "minLength": 1 },
+            "path": { "type": "string", "minLength": 1 },
+            "offset": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+            "length": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+          }
+        },
+        "output": { "type": "object", "additionalProperties": false },
+        "twoWay": true,
+        "effects": false,
+        "public": false
+      }
+    }
+  }
+}

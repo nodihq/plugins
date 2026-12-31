@@ -1,0 +1,89 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "nodihq.editor",
+  "name": "Editor",
+  "author": "Nodi HQ",
+  "category": "developer-tools",
+  "description": "Edit text files and search folders on any device.",
+  "version": "1.0.2",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "ui/index.html",
+      "size": { "width": 920, "height": 600 },
+      "minSize": { "width": 480, "height": 320 },
+      "multiple": true,
+      "close": "ask",
+      "ports": {},
+      "dropped": true,
+      "opens": [
+        "*", "txt", "md", "markdown", "json", "jsonc", "jsonl", "js", "jsx", "cjs", "mjs",
+        "ts", "tsx", "mts", "cts", "css", "scss", "html", "htm", "go", "py", "sh", "bash",
+        "zsh", "yaml", "yml", "toml", "ini", "properties", "conf", "cfg", "log", "xml", "svg",
+        "sql", "c", "cc", "cpp", "h", "hpp", "cs", "java", "rs", "rb", "php", "lua", "ps1",
+        "bat", "cmd", "env", "diff", "patch", "mod", "sum", "rst", "tex", "vue", "svelte"
+      ]
+    }
+  },
+  "permissions": {
+    "devices": true,
+    "internet": false,
+    "systemAccess": "login",
+    "capabilities": [
+      { "name": "system.files", "version": 1, "operations": ["roots", "list", "stat", "read", "write", "mkdir", "rename", "remove"] }
+    ]
+  },
+  "backend": {
+    "type": "wasm",
+    "main": "main.wasm",
+    "events": [],
+    "alwaysRunning": false,
+    "operations": {
+      "read": {
+        "description": "Stream a text file to the editor",
+        "input": {
+          "type": "object", "required": ["device", "path"], "additionalProperties": false,
+          "properties": {
+            "device": { "type": "string", "minLength": 1 },
+            "path": { "type": "string", "minLength": 1 }
+          }
+        },
+        "output": { "type": "object" },
+        "effects": false, "twoWay": true, "public": false
+      },
+      "write": {
+        "description": "Check the file version and save the editor contents",
+        "input": {
+          "type": "object", "required": ["device", "path", "expected", "length"], "additionalProperties": false,
+          "properties": {
+            "device": { "type": "string", "minLength": 1 },
+            "path": { "type": "string", "minLength": 1 },
+            "expected": {
+              "type": ["object", "null"], "required": ["size", "time"], "additionalProperties": false,
+              "properties": { "size": { "type": "integer" }, "time": { "type": "integer" } }
+            },
+            "length": { "type": "integer", "minimum": 0, "maximum": 20971520 }
+          }
+        },
+        "output": { "type": "object" },
+        "effects": true, "twoWay": true, "public": false
+      },
+      "search": {
+        "description": "Find matching lines in a folder",
+        "input": {
+          "type": "object", "required": ["device", "path", "query", "regex", "sensitive"], "additionalProperties": false,
+          "properties": {
+            "device": { "type": "string", "minLength": 1 },
+            "path": { "type": "string", "minLength": 1 },
+            "query": { "type": "string", "minLength": 1 },
+            "regex": { "type": "boolean" },
+            "sensitive": { "type": "boolean" }
+          }
+        },
+        "output": { "type": "object" },
+        "effects": false, "twoWay": true, "public": false
+      }
+    }
+  }
+}

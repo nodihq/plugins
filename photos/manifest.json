@@ -1,0 +1,351 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "nodihq.photos",
+  "name": "Photos",
+  "author": "Nodi HQ",
+  "category": "media",
+  "description": "Browse photos and videos from your devices together by month.",
+  "version": "1.1.3",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "ui/index.html",
+      "size": {
+        "width": 940,
+        "height": 660
+      },
+      "minSize": {
+        "width": 440,
+        "height": 320
+      },
+      "multiple": false,
+      "ports": {}
+    }
+  },
+  "permissions": {
+    "devices": true,
+    "internet": false,
+    "systemAccess": "login",
+    "capabilities": [
+      {
+        "name": "system.files",
+        "version": 1,
+        "operations": [
+          "roots",
+          "list",
+          "stat",
+          "read"
+        ]
+      }
+    ]
+  },
+  "backend": {
+    "type": "native",
+    "needs": "",
+    "main": {
+      "linux/amd64": ["native/linux-amd64/photos"],
+      "linux/arm64": ["native/linux-arm64/photos"],
+      "darwin/amd64": ["native/darwin-amd64/photos"],
+      "darwin/arm64": ["native/darwin-arm64/photos"],
+      "windows/amd64": ["native/windows-amd64/photos.exe"]
+    },
+    "events": [],
+    "alwaysRunning": false,
+    "operations": {
+      "folders": {
+        "description": "List folders on this device",
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["offset"],
+          "properties": {
+            "offset": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "folders",
+            "more"
+          ],
+          "properties": {
+            "folders": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "path"
+                ],
+                "properties": {
+                  "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+                  "path": { "type": "string" }
+                }
+              },
+              "maxItems": 4
+            },
+            "more": { "type": "boolean" }
+          }
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": false
+      },
+      "add": {
+        "description": "Include a folder in Photos",
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path"],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32768
+            }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1, "maxLength": 64 }
+          }
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "remove": {
+        "description": "Forget a folder and clear its cached previews",
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1, "maxLength": 64 }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "scan": {
+        "description": "Read the selected folders and report indexing progress",
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "effects": false,
+        "twoWay": true,
+        "public": false
+      },
+      "months": {
+        "description": "Count media by month",
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "folder",
+            "offset"
+          ],
+          "properties": {
+            "folder": { "type": "string" },
+            "offset": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "months",
+            "more"
+          ],
+          "properties": {
+            "months": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "month",
+                  "count"
+                ],
+                "properties": {
+                  "month": { "type": "string" },
+                  "count": { "type": "integer", "minimum": 0 }
+                }
+              },
+              "maxItems": 1024
+            },
+            "more": { "type": "boolean" }
+          }
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": false
+      },
+      "page": {
+        "description": "List a page of media in a month",
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "folder",
+            "month",
+            "offset"
+          ],
+          "properties": {
+            "folder": { "type": "string" },
+            "month": { "type": "string" },
+            "offset": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "items",
+            "more"
+          ],
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "taken",
+                  "kind",
+                  "ext"
+                ],
+                "properties": {
+                  "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+                  "taken": { "type": "string" },
+                  "kind": { "type": "string" },
+                  "ext": { "type": "string" }
+                }
+              },
+              "maxItems": 1024
+            },
+            "more": { "type": "boolean" }
+          }
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": false
+      },
+      "detail": {
+        "description": "Read details of an indexed item",
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1, "maxLength": 64 }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "path",
+            "taken",
+            "size",
+            "width",
+            "height",
+            "camera",
+            "lens",
+            "aperture",
+            "shutter",
+            "iso",
+            "gps",
+            "kind",
+            "ext",
+            "orientation"
+          ],
+          "properties": {
+            "id": { "type": "string", "minLength": 1, "maxLength": 64 },
+            "path": { "type": "string" },
+            "taken": { "type": "string" },
+            "size": { "type": "integer", "minimum": 0 },
+            "width": { "type": "integer", "minimum": 0 },
+            "height": { "type": "integer", "minimum": 0 },
+            "camera": { "type": "string" },
+            "lens": { "type": "string" },
+            "aperture": { "type": "string" },
+            "shutter": { "type": "string" },
+            "iso": { "type": "string" },
+            "gps": { "type": "string" },
+            "kind": { "type": "string" },
+            "ext": { "type": "string" },
+            "orientation": { "type": "integer", "minimum": 0 },
+            "cloud": { "type": "boolean" }
+          }
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": false
+      },
+      "thumbnails": {
+        "description": "Stream cached thumbnails in order",
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ids"],
+          "properties": {
+            "ids": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1, "maxLength": 64 },
+              "maxItems": 32
+            }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "effects": false,
+        "twoWay": true,
+        "public": false
+      },
+      "preview": {
+        "description": "Render an indexed HEIC, AVIF or cloud image for display",
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1, "maxLength": 64 }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
+        },
+        "effects": false,
+        "twoWay": true,
+        "public": false
+      }
+    }
+  }
+}

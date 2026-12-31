@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Requests</title>
+  <link rel="stylesheet" href="/sdk/app.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="/sdk/ui.js"></script>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <ui-button id="sidebar" icon aria-label="Saved requests and history" title="Saved requests and history"><ui-icon name="menu"></ui-icon></ui-button>
+    <ui-icon name="server" class="wide"></ui-icon>
+    <ui-select id="device" aria-label="Send from"></ui-select>
+    <ui-select id="environment" aria-label="Environment"></ui-select>
+    <ui-button id="variables" icon aria-label="Variables" title="Variables"><ui-icon name="sliders-horizontal"></ui-icon></ui-button>
+    <ui-button id="save" title="Save request">Save</ui-button>
+    <ui-menu-button icon aria-label="More" id="more">
+      <ui-icon name="ellipsis"></ui-icon>
+      <ui-menu-item value="import">Import curl…</ui-menu-item>
+      <ui-menu-item value="copy">Copy as curl…</ui-menu-item>
+      <ui-divider></ui-divider>
+      <ui-menu-item value="group">New group…</ui-menu-item>
+      <ui-menu-item value="env">New environment…</ui-menu-item>
+    </ui-menu-button>
+  </header>
+  <div id="layout">
+    <aside>
+      <ui-segmented id="library" value="saved" aria-label="Library">
+        <option value="saved">Saved</option><option value="history">History</option>
+      </ui-segmented>
+      <ui-tree id="tree" aria-label="Saved requests"></ui-tree>
+      <ui-empty id="no-saved">No saved requests</ui-empty>
+      <div id="history" hidden></div>
+    </aside>
+    <main>
+      <ui-tabs addable id="tabs" aria-label="Requests"></ui-tabs>
+      <section id="request">
+        <div class="bar address">
+          <ui-select id="method" aria-label="Method"></ui-select>
+          <ui-input id="custom" aria-label="Custom method" hidden></ui-input>
+          <ui-input id="url" aria-label="Request URL" placeholder="Enter URL" spellcheck="false"></ui-input>
+          <ui-icon id="insecure" name="lock-open" aria-label="Certificate checks off" title="Certificate checks off" hidden></ui-icon>
+          <ui-button id="send" variant="primary" title="Send (Ctrl+Enter)">Send</ui-button>
+        </div>
+        <div id="preview" dir="ltr"></div>
+        <div id="issue" role="alert"></div>
+        <ui-tabs id="sections" value="params">
+          <ui-tab value="params">Params</ui-tab><ui-tab value="headers">Headers</ui-tab>
+          <ui-tab value="body">Body</ui-tab><ui-tab value="auth">Auth</ui-tab>
+          <ui-tab value="options">Options</ui-tab>
+        </ui-tabs>
+        <div id="editor"></div>
+      </section>
+      <section id="response"></section>
+    </main>
+  </div>
+  <ui-dialog id="dialog">
+    <div id="dialog-body" class="stack"></div>
+    <ui-banner id="dialog-error" variant="danger" hidden></ui-banner>
+    <ui-button id="dismiss" slot="actions">Cancel</ui-button>
+    <ui-button id="confirm" slot="actions" variant="primary">Save</ui-button>
+  </ui-dialog>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "pdfjs-dist": "6.5.438",
+    "@zip.js/zip.js": "2.29.0",
+    "foliate-js": "1.0.1",
+    "esbuild": "0.28.2"
+  }
+}

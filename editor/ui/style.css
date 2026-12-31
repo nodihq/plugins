@@ -1,0 +1,69 @@
+body, aside, main, #explorer, #finder {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+[hidden] { display: none !important; }
+ui-split, ui-tree, ui-empty, #results, #editor { flex: 1; min-height: 0; }
+ui-split.collapsed::part(root) { grid-template-columns: 0 minmax(0, 1fr); }
+ui-split.collapsed::part(sidebar), ui-split.collapsed::part(separator) { display: none; }
+ui-toolbar { padding-inline: var(--space-2); gap: var(--space-1); }
+ui-toolbar > :is(ui-button, ui-menu-button) { flex: none; }
+#devices { width: clamp(90px, 20vw, 174px); min-width: 0; }
+#location, #find > div, header {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--space-1);
+}
+#location, ui-input { flex: 1; min-width: 0; }
+#path { font-family: var(--font-mono); }
+header {
+  height: 32px;
+  flex-shrink: 0;
+  padding-inline: var(--space-3) var(--space-1);
+  font-size: var(--text-s);
+}
+header strong { flex: 1; font-weight: 600; }
+header strong, #filename, #results h3, #results span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  unicode-bidi: isolate;
+}
+ui-tree { height: 0; }
+ui-empty { overflow: auto; }
+#finder { --_ui-control-bg: var(--surface); }
+#find { padding: 0 var(--space-2); }
+#find > div + div { margin-top: var(--space-2); gap: var(--space-3); }
+#count, #results h3 { padding: var(--space-2); font-size: var(--text-s); }
+#count { color: var(--text-secondary); }
+#results { overflow: hidden auto; }
+#results h3 { font-weight: 600; }
+#results span { display: block; font: var(--text-s)/1.6 var(--font-mono); }
+#results ui-list-item[selected] { color: var(--accent); }
+#filename { font-size: var(--text-s); }
+#position, #format { white-space: nowrap; }
+#editor { position: relative; min-width: 0; overflow: hidden; isolation: isolate; }
+#editor .monaco-editor textarea.inputarea { min-height: 0; transition: none; outline: none; }
+#editor .monaco-editor input { transition: none; }
+#editor .monaco-editor button { min-height: 0; padding: 0; }
+#editor .monaco-editor .find-widget { max-width: 100%; }
+#editor .monaco-editor .find-widget > .find-part { max-width: 100%; }
+@media (max-width: 560px) {
+  ui-toolbar { padding-inline: var(--space-1); gap: 2px; }
+  #devices { width: 86px; }
+  #format { display: none; }
+}
+
+.destination { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.destination > div { display: flex; align-items: center; gap: var(--space-1); }
+#save-device { width: 100%; }
+#save-folder { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#folders { height: min(32vh, 280px); overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-s); }
+#folders ui-list-item { overflow-wrap: anywhere; }

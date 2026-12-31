@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reader</title>
+  <link rel="stylesheet" href="/sdk/app.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="/sdk/ui.js"></script>
+</head>
+<body>
+  <ui-tabs id="tabs" addable aria-label="Documents"></ui-tabs>
+  <section id="home" hidden>
+    <ui-toolbar>
+      <ui-segmented id="mode" value="recent" aria-label="Open">
+        <option value="recent">Recent</option>
+        <option value="browse">Browse</option>
+      </ui-segmented>
+      <ui-select slot="end" id="device" aria-label="Device" hidden></ui-select>
+    </ui-toolbar>
+    <div id="recent"></div>
+    <div id="browser" hidden></div>
+  </section>
+  <section id="reader" hidden>
+    <ui-toolbar id="tools">
+      <ui-button icon variant="text" id="contents" title="Contents" aria-label="Contents"><ui-icon name="list"></ui-icon></ui-button>
+      <ui-button icon variant="text" id="find" title="Find (Ctrl+F)" aria-label="Find"><ui-icon name="search"></ui-icon></ui-button>
+      <ui-button id="download" icon variant="text" aria-label="Download" title="Download"><ui-icon name="download"></ui-icon></ui-button>
+      <div class="pager">
+        <ui-button icon variant="text" id="prev" title="Previous" aria-label="Previous"><ui-icon name="chevron-left"></ui-icon></ui-button>
+        <form id="jump">
+          <ui-input id="page" aria-label="Page" inputmode="numeric" autocomplete="off"></ui-input>
+          <span id="total"></span>
+        </form>
+        <ui-button icon variant="text" id="next" title="Next" aria-label="Next"><ui-icon name="chevron-right"></ui-icon></ui-button>
+      </div>
+      <div id="pdf-tools">
+        <ui-button icon variant="text" id="smaller" title="Zoom out" aria-label="Zoom out"><ui-icon name="minus"></ui-icon></ui-button>
+        <ui-select id="zoom" aria-label="Zoom">
+          <option value="width">Fit width</option>
+          <option value="page">Fit page</option>
+          <option value="50">50%</option>
+          <option value="75">75%</option>
+          <option value="100">100%</option>
+          <option value="125">125%</option>
+          <option value="150">150%</option>
+          <option value="200">200%</option>
+          <option value="300">300%</option>
+          <option value="400">400%</option>
+        </ui-select>
+        <ui-button icon variant="text" id="larger" title="Zoom in" aria-label="Zoom in"><ui-icon name="plus"></ui-icon></ui-button>
+        <ui-button icon variant="text" id="rotate" title="Rotate left" aria-label="Rotate left"><ui-icon name="rotate-ccw"></ui-icon></ui-button>
+      </div>
+      <div id="epub-tools">
+        <ui-button icon variant="text" id="type" aria-label="Text settings" title="Text settings">Aa</ui-button>
+      </div>
+    </ui-toolbar>
+    <div id="settings" hidden>
+      <label>Font size <ui-slider id="size" min="12" max="36" step="1" aria-label="Font size"></ui-slider></label>
+      <label>Line spacing <ui-slider id="leading" min="1.1" max="2.3" step="0.1" aria-label="Line spacing"></ui-slider></label>
+    </div>
+    <div id="body">
+      <aside hidden>
+        <div class="side-head">
+          <h2 id="heading">Contents</h2>
+          <ui-button id="hide" variant="text" icon aria-label="Close sidebar"><ui-icon name="x"></ui-icon></ui-button>
+        </div>
+        <div id="search" hidden>
+          <form id="query">
+            <ui-input type="search" id="term" placeholder="Find in document" aria-label="Find in document"></ui-input>
+            <ui-button icon type="submit" aria-label="Find"><ui-icon name="search"></ui-icon></ui-button>
+          </form>
+          <div class="side-head">
+            <span id="status" role="status"></span>
+            <ui-button size="small" variant="text" id="cancel" hidden>Stop</ui-button>
+          </div>
+        </div>
+        <div id="results" hidden></div>
+        <div id="outline"></div>
+      </aside>
+      <main id="view" tabindex="0" aria-label="Document"></main>
+      <ui-progress id="busy" aria-label="Loading" hidden></ui-progress>
+    </div>
+  </section>
+  <div id="state" role="status"></div>
+  <ui-dialog id="unlock" heading="Unlock PDF">
+    <form id="unlock-form" autocomplete="off">
+      <ui-field label="Password" id="secret-field">
+        <ui-input id="secret" type="password" autocomplete="off" autofocus></ui-input>
+      </ui-field>
+    </form>
+    <ui-button id="dismiss" slot="actions">Cancel</ui-button>
+    <ui-button type="submit" form="unlock-form" variant="primary" slot="actions">Unlock</ui-button>
+  </ui-dialog>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

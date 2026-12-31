@@ -1,0 +1,135 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "nodihq.notify",
+  "name": "Notify",
+  "author": "Nodi HQ",
+  "category": "utilities",
+  "description": "Send notifications through Bark, webhooks and email from other plugins.",
+  "version": "1.1.1",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "ui/index.html",
+      "size": { "width": 480, "height": 520 },
+      "minSize": { "width": 320, "height": 300 },
+      "multiple": false,
+      "ports": {}
+    }
+  },
+  "permissions": {
+    "devices": true,
+    "internet": true,
+    "systemAccess": "login",
+    "capabilities": []
+  },
+  "backend": {
+    "type": "native",
+    "needs": "",
+    "main": {
+      "linux/amd64": ["native/linux-amd64/notify"],
+      "linux/arm64": ["native/linux-arm64/notify"],
+      "darwin/amd64": ["native/darwin-amd64/notify"],
+      "darwin/arm64": ["native/darwin-arm64/notify"],
+      "windows/amd64": ["native/windows-amd64/notify.exe"]
+    },
+    "events": [],
+    "alwaysRunning": false,
+    "operations": {
+      "channels": {
+        "description": "List notification channels on this device",
+        "input": { "type": "object", "additionalProperties": false },
+        "output": {
+          "type": "object",
+          "required": ["channels"],
+          "additionalProperties": false,
+          "properties": {
+            "channels": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["id", "name", "type", "default"],
+                "additionalProperties": false,
+                "properties": {
+                  "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-z0-9-]+$" },
+                  "name": { "type": "string" },
+                  "type": { "type": "string", "enum": ["bark", "webhook", "email"] },
+                  "default": { "type": "boolean" }
+                }
+              }
+            }
+          }
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": true
+      },
+      "send": {
+        "description": "Send a notification through a channel or the device default",
+        "input": {
+          "type": "object",
+          "required": ["title", "text"],
+          "additionalProperties": false,
+          "properties": {
+            "channel": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-z0-9-]+$" },
+            "title": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^[^\\r\\n]+$" },
+            "text": { "type": "string", "maxLength": 16384 },
+            "url": { "type": "string", "minLength": 1, "maxLength": 2048 }
+          }
+        },
+        "output": { "type": "object", "additionalProperties": false },
+        "effects": true,
+        "twoWay": false,
+        "public": true
+      },
+      "settings": {
+        "description": "Read editable channel settings without stored secrets",
+        "input": { "type": "object", "additionalProperties": false },
+        "output": { "type": "object" },
+        "effects": false,
+        "twoWay": false,
+        "public": false
+      },
+      "save": {
+        "description": "Add or update a channel",
+        "input": { "type": "object" },
+        "output": { "type": "object" },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "remove": {
+        "description": "Delete a channel",
+        "input": { "type": "object", "required": ["id", "revision"] },
+        "output": { "type": "object" },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "make-default": {
+        "description": "Set the default channel",
+        "input": { "type": "object", "required": ["id", "revision"] },
+        "output": { "type": "object" },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "test": {
+        "description": "Send a test notification",
+        "input": { "type": "object", "required": ["id", "revision"] },
+        "output": { "type": "object" },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "history": {
+        "description": "List the last 100 deliveries on this device",
+        "input": { "type": "object", "additionalProperties": false },
+        "output": { "type": "object" },
+        "effects": false,
+        "twoWay": false,
+        "public": false
+      }
+    }
+  }
+}

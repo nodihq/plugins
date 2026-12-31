@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "nodihq.images",
+  "name": "Images",
+  "author": "Nodi HQ",
+  "category": "media",
+  "description": "Browse images in a folder or open a selection from Files.",
+  "version": "1.0.2",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "ui/index.html",
+      "size": { "width": 840, "height": 600 },
+      "minSize": { "width": 380, "height": 300 },
+      "multiple": true,
+      "dropped": true,
+      "opens": ["png", "jpg", "jpeg", "gif", "webp", "svg", "avif", "bmp", "ico"],
+      "ports": {}
+    }
+  },
+  "permissions": {
+    "devices": true,
+    "internet": false,
+    "systemAccess": "login",
+    "capabilities": [
+      { "name": "system.files", "version": 1, "operations": ["roots", "list", "stat", "read"] }
+    ]
+  },
+  "backend": null
+}

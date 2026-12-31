@@ -1,0 +1,80 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "nodihq.disk-usage",
+  "name": "Disk Usage",
+  "author": "Nodi HQ",
+  "category": "system",
+  "description": "Find large files and folders on a device and see how much disk space they use.",
+  "version": "1.1.2",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "ui/index.html",
+      "size": { "width": 910, "height": 600 },
+      "minSize": { "width": 480, "height": 360 },
+      "multiple": false,
+      "ports": {}
+    }
+  },
+  "permissions": {
+    "devices": true,
+    "internet": false,
+    "systemAccess": "login",
+    "capabilities": [
+      { "name": "system.files", "version": 1, "operations": ["roots", "list", "stat", "read"] },
+      { "name": "system.metrics", "version": 1, "operations": ["read"] }
+    ]
+  },
+  "backend": {
+    "type": "native",
+    "main": {
+      "linux/amd64": ["native/linux-amd64/disk-usage"],
+      "linux/arm64": ["native/linux-arm64/disk-usage"],
+      "darwin/amd64": ["native/darwin-amd64/disk-usage"],
+      "darwin/arm64": ["native/darwin-arm64/disk-usage"],
+      "windows/amd64": ["native/windows-amd64/disk-usage.exe"]
+    },
+    "needs": "",
+    "events": [],
+    "alwaysRunning": false,
+    "operations": {
+      "scan": {
+        "description": "Scan a disk or folder and stream progress while the window is open",
+        "input": {
+          "type": "object", "additionalProperties": false, "required": ["path"],
+          "properties": { "path": { "type": "string", "minLength": 1, "maxLength": 32768 } }
+        },
+        "output": { "type": "object" },
+        "effects": false, "twoWay": true, "public": false
+      },
+      "page": {
+        "description": "Read a page of folder contents, large files or problems",
+        "input": {
+          "type": "object", "additionalProperties": false, "required": ["scan", "view", "offset"],
+          "properties": {
+            "scan": { "type": "string" },
+            "view": { "enum": ["folder", "largest", "skipped", "failed"] },
+            "folder": { "type": "integer", "minimum": 1 },
+            "offset": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "output": { "type": "object" },
+        "effects": false, "twoWay": false, "public": false
+      },
+      "delete": {
+        "description": "Permanently delete one scanned file or folder",
+        "input": {
+          "type": "object", "additionalProperties": false, "required": ["scan", "parent", "id"],
+          "properties": {
+            "scan": { "type": "string" },
+            "parent": { "type": "integer", "minimum": 1 },
+            "id": { "type": "integer" }
+          }
+        },
+        "output": { "type": "object" },
+        "effects": true, "twoWay": false, "public": false
+      }
+    }
+  }
+}

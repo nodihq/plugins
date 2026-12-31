@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Music</title>
+  <link rel="stylesheet" href="/sdk/app.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="/sdk/ui.js"></script>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <ui-toolbar>
+    <ui-input id="search" type="search" placeholder="Search music" aria-label="Search music"></ui-input>
+    <ui-button id="scan" slot="end" icon aria-label="Scan library" title="Scan library"><ui-icon name="refresh-cw"></ui-icon></ui-button>
+    <ui-menu-button id="library" slot="end">Library
+      <ui-menu-item value="add">Add folder…</ui-menu-item>
+      <ui-menu-item value="manage">Manage folders</ui-menu-item>
+      <ui-divider></ui-divider>
+      <ui-menu-item value="create">New playlist…</ui-menu-item>
+    </ui-menu-button>
+  </ui-toolbar>
+  <ui-tabs id="tabs" value="songs" aria-label="Music">
+    <ui-tab value="artists">Artists</ui-tab>
+    <ui-tab value="albums">Albums</ui-tab>
+    <ui-tab value="folders">Folders</ui-tab>
+    <ui-tab value="songs">Songs</ui-tab>
+    <ui-tab value="playlists">Playlists</ui-tab>
+  </ui-tabs>
+  <ui-banner id="redrop" hidden>Drop the file here again</ui-banner>
+  <ui-pages id="navigation">
+    <ui-page name="library"><main tabindex="-1"></main></ui-page>
+    <ui-page name="tracks"></ui-page>
+    <ui-page name="overlay"></ui-page>
+  </ui-pages>
+  <template id="list-header">
+    <header slot="header">
+      <h2></h2>
+      <small></small>
+      <span class="actions"></span>
+    </header>
+  </template>
+  <footer>
+    <ui-button id="listen" size="small" hidden></ui-button>
+    <div id="now">
+      <span id="artwork"></span>
+      <div class="details"><h3 id="title">Nothing playing</h3><small id="artist"></small></div>
+    </div>
+    <div class="transport">
+      <ui-button id="shuffle" icon aria-label="Shuffle" title="Shuffle" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M3 6h2q3 0 7 6t7 6h2m-3-3 3 3-3 3M3 18h2q2 0 4-2m6-8q2-2 4-2h2m-3-3 3 3-3 3"/></svg>
+      </ui-button>
+      <ui-button id="prev" icon aria-label="Previous" title="Previous">
+        <svg viewBox="0 0 24 24"><path d="M5 5v14M19 5 8 12l11 7z" fill="currentColor"/></svg>
+      </ui-button>
+      <ui-button id="play" icon size="large" variant="primary" aria-label="Play" title="Play" disabled><ui-icon name="play" size="19"></ui-icon></ui-button>
+      <ui-button id="next" icon aria-label="Next" title="Next">
+        <svg viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7z" fill="currentColor"/></svg>
+      </ui-button>
+      <ui-button id="repeat" icon aria-label="Repeat off" title="Repeat off" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M3 12V9q0-3 3-3h14m-3-3 3 3-3 3m4 3v3q0 3-3 3H4m3 3-3-3 3-3"/></svg>
+        <b hidden>1</b>
+      </ui-button>
+    </div>
+    <div class="sound">
+      <ui-cascader id="output" aria-label="Output" placeholder="This browser" hidden></ui-cascader>
+      <ui-icon name="volume-2"></ui-icon>
+      <ui-slider id="volume" min="0" max="1" step="0.01" value="1" aria-label="Volume"></ui-slider>
+      <ui-button id="queue" icon aria-label="Play queue" title="Play queue" aria-pressed="false"><ui-icon name="list"></ui-icon></ui-button>
+    </div>
+    <div class="progress">
+      <small id="elapsed">0:00</small>
+      <ui-slider id="seek" step="any" value="0" aria-label="Seek" disabled></ui-slider>
+      <small id="duration">0:00</small>
+    </div>
+    <audio id="audio" preload="metadata"></audio>
+  </footer>
+  <ui-dialog id="picker" heading="Add folder">
+    <div class="picker-body">
+      <ui-field label="Device"><ui-select id="device" aria-label="Device"></ui-select></ui-field>
+      <div class="location">
+        <ui-button icon id="up" aria-label="Parent folder" title="Parent folder"><ui-icon name="arrow-up"></ui-icon></ui-button>
+        <span id="path"></span>
+      </div>
+      <div id="directories"><ui-list compact id="dirs"></ui-list></div>
+      <ui-banner variant="danger" hidden id="pick-error"><span></span><ui-button slot="actions" size="small">Try again</ui-button></ui-banner>
+    </div>
+    <ui-button slot="actions" data-cancel>Cancel</ui-button>
+    <ui-button slot="actions" id="choose" variant="primary" disabled>Add folder</ui-button>
+  </ui-dialog>
+  <ui-dialog id="editor" heading="New playlist">
+    <form id="edit-form">
+      <ui-field label="Playlist" id="target-field" hidden><ui-select id="target" aria-label="Playlist"></ui-select></ui-field>
+      <ui-field label="Name" id="name-field"><ui-input id="name" required autofocus aria-label="Name"></ui-input></ui-field>
+      <ui-banner id="edit-error" variant="danger" hidden></ui-banner>
+    </form>
+    <ui-button slot="actions" data-cancel>Cancel</ui-button>
+    <ui-button slot="actions" id="save" variant="primary" type="submit" form="edit-form">Create</ui-button>
+  </ui-dialog>
+</body>
+</html>

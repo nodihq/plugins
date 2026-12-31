@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "nodihq.commands",
+  "name": "Commands",
+  "author": "Nodi HQ",
+  "category": "developer-tools",
+  "description": "Save shell commands and run them on one or more devices.",
+  "version": "1.0.2",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "ui/index.html",
+      "size": { "width": 780, "height": 560 },
+      "minSize": { "width": 460, "height": 320 },
+      "multiple": false,
+      "close": "ask",
+      "ports": {}
+    }
+  },
+  "permissions": {
+    "devices": true,
+    "internet": false,
+    "systemAccess": "login",
+    "capabilities": [
+      { "name": "system.info", "version": 1, "operations": ["read"] },
+      { "name": "system.shell", "version": 1, "operations": ["exec"] }
+    ]
+  },
+  "backend": null
+}

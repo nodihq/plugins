@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Downloads</title>
+  <link rel="stylesheet" href="/sdk/app.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="/sdk/ui.js"></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <ui-toolbar>
+    <ui-button id="new" variant="primary"><ui-icon name="plus"></ui-icon>New download</ui-button>
+    <ui-select id="filter" aria-label="Show downloads on"></ui-select>
+    <ui-button slot="end" icon id="settings" aria-label="Settings" title="Settings"><ui-icon name="settings"></ui-icon></ui-button>
+  </ui-toolbar>
+  <ui-tabs id="tabs" value="all" aria-label="Download status">
+    <ui-tab value="all">All</ui-tab><ui-tab value="active">Active</ui-tab><ui-tab value="completed">Completed</ui-tab>
+  </ui-tabs>
+  <main>
+    <div id="errors"><small id="offline" hidden></small></div>
+    <ui-banner id="redrop" hidden>Drop the file here again</ui-banner>
+    <div id="jobs"></div>
+    <ui-empty id="empty"><ui-icon name="download" size="30"></ui-icon><div id="message">Connecting…</div></ui-empty>
+  </main>
+  <ui-statusbar><span id="count"></span><span id="rate" slot="end"></span></ui-statusbar>
+
+  <template id="row">
+    <article>
+      <div class="summary">
+        <strong dir="auto"></strong>
+        <span class="device" dir="auto"></span>
+        <ui-button class="download" hidden icon aria-label="Download" title="Download"><ui-icon name="download"></ui-icon></ui-button>
+        <ui-button class="toggle" icon></ui-button>
+        <ui-button class="delete" icon title="Delete" aria-label="Delete"><ui-icon name="trash"></ui-icon></ui-button>
+      </div>
+      <ui-progress></ui-progress>
+      <div class="details"><span class="state"></span><span class="size"></span><span class="speed"></span></div>
+      <div class="problem"></div>
+    </article>
+  </template>
+
+  <ui-dialog id="create" heading="New download">
+    <div class="stack">
+      <ui-field label="Download on"><ui-select id="target"></ui-select></ui-field>
+      <ui-field label="Save to">
+        <div class="line">
+          <ui-input readonly id="folder" aria-label="Download folder" placeholder="Choose a folder"></ui-input>
+          <ui-button id="browse"><ui-icon name="folder-open"></ui-icon>Browse…</ui-button>
+        </div>
+      </ui-field>
+      <ui-field label="Links">
+        <ui-textarea id="links" rows="3" spellcheck="false" placeholder="One HTTP, HTTPS or magnet link per line"></ui-textarea>
+      </ui-field>
+      <div class="line">
+        <ui-button id="choose">Choose .torrent…</ui-button>
+        <input type="file" accept=".torrent" id="picker" multiple hidden>
+        <ui-button variant="text" id="clear" hidden>Clear files</ui-button>
+      </div>
+      <div id="sources" dir="auto"></div>
+      <div id="choices"></div>
+      <div id="reading" hidden><ui-progress></ui-progress><span>Getting file list…</span></div>
+      <ui-banner variant="danger" hidden></ui-banner>
+    </div>
+    <ui-button slot="actions" class="cancel">Cancel</ui-button>
+    <ui-button slot="actions" variant="primary" id="download">Download</ui-button>
+  </ui-dialog>
+
+  <ui-dialog id="browser" heading="Choose a folder">
+    <div class="stack">
+      <div class="line">
+        <ui-button id="up" icon aria-label="Parent folder" title="Parent folder"><ui-icon name="arrow-up"></ui-icon></ui-button>
+        <ui-button id="home" icon aria-label="Home" title="Home"><ui-icon name="house"></ui-icon></ui-button>
+        <ui-select aria-label="Drive" id="roots"></ui-select>
+      </div>
+      <div id="path" dir="auto"></div>
+      <ui-list compact id="folders"></ui-list>
+      <ui-banner variant="danger" hidden></ui-banner>
+    </div>
+    <ui-button slot="actions" class="cancel">Cancel</ui-button>
+    <ui-button slot="actions" id="use" variant="primary">Choose</ui-button>
+  </ui-dialog>
+
+  <ui-dialog id="preferences" heading="Settings">
+    <div class="stack">
+      <ui-field label="Device"><ui-select id="configure"></ui-select></ui-field>
+      <ui-field label="Upload limit (MB/s)"><ui-input id="upload" type="number" min="0" step="any"></ui-input></ui-field>
+      <ui-field label="Download limit (MB/s)" hint="Use 0 for unlimited."><ui-input id="limit" type="number" min="0" step="any"></ui-input></ui-field>
+      <ui-field label="Simultaneous downloads"><ui-input id="parallel" type="number" min="1" step="1"></ui-input></ui-field>
+      <ui-banner variant="danger" hidden></ui-banner>
+    </div>
+    <ui-button slot="actions" class="cancel">Cancel</ui-button>
+    <ui-button slot="actions" variant="primary" id="save">Save</ui-button>
+  </ui-dialog>
+
+  <ui-dialog id="remove" heading="Delete download?">
+    <div class="stack">
+      <div id="filename" dir="auto"></div>
+      <ui-checkbox id="erase">Also delete the files</ui-checkbox>
+      <ui-banner variant="danger" hidden></ui-banner>
+    </div>
+    <ui-button slot="actions" class="cancel">Cancel</ui-button>
+    <ui-button slot="actions" variant="danger" id="delete">Delete</ui-button>
+  </ui-dialog>
+</body>
+</html>

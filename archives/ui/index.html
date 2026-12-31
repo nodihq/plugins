@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Archives</title>
+  <link rel="stylesheet" href="/sdk/app.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="/sdk/ui.js"></script>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <main id="app">
+    <ui-tabs id="tabs" addable hidden></ui-tabs>
+    <section id="home">
+      <img src="../icon.svg" alt="" width="58" height="58">
+      <h1>Archives</h1>
+      <div class="line">
+        <ui-button id="open" variant="primary"><ui-icon name="folder-open"></ui-icon> Open archive…</ui-button>
+        <ui-button id="new"><ui-icon name="plus"></ui-icon> New archive…</ui-button>
+      </div>
+    </section>
+
+    <section id="browser" class="pane" hidden>
+      <div class="line bar">
+        <ui-button id="up" icon aria-label="Up one folder" title="Up one folder"><ui-icon name="arrow-up"></ui-icon></ui-button>
+        <bdi id="location" class="grow"></bdi>
+        <ui-button id="stop" hidden>Cancel</ui-button>
+        <ui-button id="extract" variant="primary" disabled>Extract all…</ui-button>
+        <ui-menu-button icon aria-label="More" title="More">
+          <ui-icon name="ellipsis"></ui-icon>
+          <ui-menu-item id="open-more">Open archive…</ui-menu-item>
+          <ui-menu-item id="new-more">New archive…</ui-menu-item>
+          <ui-divider></ui-divider>
+          <ui-menu-item id="refresh">Reload archive</ui-menu-item>
+          <ui-menu-item id="download">Download</ui-menu-item>
+          <ui-menu-item id="all">Extract all…</ui-menu-item>
+          <ui-menu-item id="close">Close archive</ui-menu-item>
+        </ui-menu-button>
+      </div>
+      <div class="line bar second">
+        <ui-input class="grow" type="search" id="search" aria-label="Search archive" placeholder="Search archive"></ui-input>
+        <ui-select id="charset" aria-label="Filename encoding" title="Filename encoding" hidden>
+          <option value="auto">Auto</option><option value="utf8">UTF-8</option><option value="gbk">GBK</option>
+          <option value="big5">Big5</option><option value="sjis">Shift_JIS</option>
+          <option value="cp437">CP437</option><option value="cp850">CP850</option>
+        </ui-select>
+      </div>
+      <ui-progress id="scanning"></ui-progress>
+      <div class="line header">
+        <span class="grow">Name</span><span class="size">Size</span><span class="date">Modified</span>
+        <ui-checkbox id="select-page" aria-label="Select this page" title="Select this page"></ui-checkbox>
+      </div>
+      <div id="scroll" class="scroll">
+        <ui-list id="entries" compact></ui-list>
+        <ui-empty id="empty" hidden></ui-empty>
+      </div>
+      <div class="line footer">
+        <span id="status" class="grow"></span>
+        <ui-button size="small" id="clear" hidden>Clear</ui-button>
+        <ui-button icon size="small" id="prev" aria-label="Previous page"><ui-icon name="chevron-left"></ui-icon></ui-button>
+        <ui-button icon size="small" id="next" aria-label="Next page"><ui-icon name="chevron-right"></ui-icon></ui-button>
+      </div>
+    </section>
+
+    <section id="composer" class="pane" hidden>
+      <div class="line bar">
+        <h2 class="grow">New archive</h2>
+        <ui-button id="discard">Cancel</ui-button>
+        <ui-button id="create" variant="primary">Create</ui-button>
+      </div>
+      <div id="build-options" class="stack">
+        <div class="line">
+          <ui-input id="archive-name" class="grow" aria-label="Archive name" placeholder="Archive name" required></ui-input>
+          <ui-select id="format" aria-label="Format"><option value="zip">ZIP</option><option value="tar.gz">tar.gz</option></ui-select>
+        </div>
+        <div class="line">
+          <span class="label">Save in</span><bdi class="grow" id="save-path"></bdi>
+          <ui-button id="save-in">Choose…</ui-button>
+        </div>
+      </div>
+      <div class="line header">
+        <span class="grow" id="sources-label">Files and folders</span>
+        <ui-button id="add" size="small"><ui-icon name="plus"></ui-icon> Add…</ui-button>
+      </div>
+      <div class="scroll"><ui-list compact id="sources"></ui-list></div>
+    </section>
+  </main>
+
+  <ui-dialog id="picker" heading="Open archive">
+    <div class="stack">
+      <div class="line">
+        <ui-select class="grow" id="device" aria-label="Device"></ui-select>
+        <ui-select id="roots" aria-label="Go to"></ui-select>
+      </div>
+      <form id="go" class="line">
+        <ui-button icon id="parent" aria-label="Up one folder"><ui-icon name="arrow-up"></ui-icon></ui-button>
+        <ui-input class="grow" id="address" aria-label="Folder path"></ui-input>
+        <ui-button type="submit" icon aria-label="Go"><ui-icon name="arrow-right"></ui-icon></ui-button>
+      </form>
+      <div id="choices" class="scroll">
+        <ui-list id="files" compact></ui-list>
+        <ui-empty id="picker-empty" hidden></ui-empty>
+        <ui-banner variant="danger" id="picker-error" hidden>
+          <span id="picker-message"></span><ui-button slot="actions" id="retry" size="small">Try again</ui-button>
+        </ui-banner>
+      </div>
+      <div class="line">
+        <span id="picked" class="grow"></span>
+        <ui-button icon size="small" id="back" aria-label="Previous page"><ui-icon name="chevron-left"></ui-icon></ui-button>
+        <ui-button icon size="small" id="forward" aria-label="Next page"><ui-icon name="chevron-right"></ui-icon></ui-button>
+      </div>
+    </div>
+    <ui-button slot="actions" data-dismiss>Cancel</ui-button>
+    <ui-button slot="actions" id="choose" variant="primary">Open</ui-button>
+  </ui-dialog>
+
+  <ui-dialog id="destination" heading="Extract">
+    <div class="stack">
+      <ui-field label="Destination">
+        <div class="line">
+          <bdi class="grow" id="extract-path"></bdi>
+          <ui-button id="change">Choose…</ui-button>
+        </div>
+      </ui-field>
+      <ui-checkbox id="wrap">Create a subfolder</ui-checkbox>
+      <ui-input id="folder" aria-label="Subfolder name"></ui-input>
+    </div>
+    <ui-button slot="actions" data-dismiss>Cancel</ui-button>
+    <ui-button slot="actions" id="start" variant="primary">Extract</ui-button>
+  </ui-dialog>
+
+  <ui-dialog id="unlock" heading="Unlock archive">
+    <form id="key-form" class="stack">
+      <bdi id="locked-file"></bdi>
+      <ui-field id="secret-field" label="Password"><ui-input type="password" id="secret" required autocomplete="off" autofocus></ui-input></ui-field>
+    </form>
+    <ui-button slot="actions" data-dismiss>Cancel</ui-button>
+    <ui-button slot="actions" type="submit" form="key-form" variant="primary">Unlock</ui-button>
+  </ui-dialog>
+
+  <ui-dialog id="report" heading="Skipped and failed items">
+    <ui-list id="issues" compact></ui-list>
+    <div class="line">
+      <span class="grow" id="issue-page"></span>
+      <ui-button icon id="earlier" aria-label="Previous page"><ui-icon name="chevron-left"></ui-icon></ui-button>
+      <ui-button icon id="later" aria-label="Next page"><ui-icon name="chevron-right"></ui-icon></ui-button>
+    </div>
+    <ui-button slot="actions" data-dismiss>Close</ui-button>
+  </ui-dialog>
+  <ui-dialog id="confirm" heading="Stop and close?">
+    <p id="consequence"></p>
+    <ui-button slot="actions" data-dismiss>Cancel</ui-button>
+    <ui-button slot="actions" id="quit" variant="danger">Stop and close</ui-button>
+  </ui-dialog>
+</body>
+</html>

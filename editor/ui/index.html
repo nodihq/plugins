@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editor</title>
+  <link rel="stylesheet" href="/sdk/app.css">
+  <link rel="stylesheet" href="./monaco.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="/sdk/ui.js"></script>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <ui-toolbar>
+    <ui-button id="sidebar" icon aria-label="Toggle sidebar" title="Toggle sidebar">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+        <rect x="1.5" y="2" width="13" height="12" rx="2"/><path d="M6 2v12"/>
+      </svg>
+    </ui-button>
+    <ui-select id="devices" aria-label="Device"></ui-select>
+    <ui-menu-button icon id="places" aria-label="Go to folder" title="Go to folder">
+      <ui-icon name="folder-open"></ui-icon>
+      <ui-menu-item value="home">Home</ui-menu-item>
+    </ui-menu-button>
+    <ui-button id="up" icon aria-label="Parent folder" title="Parent folder"><ui-icon name="arrow-up"></ui-icon></ui-button>
+    <form id="location">
+      <ui-input id="path" aria-label="Folder path" placeholder="Folder path" spellcheck="false" required></ui-input>
+      <ui-button icon type="submit" aria-label="Open folder" title="Open folder"><ui-icon name="arrow-right"></ui-icon></ui-button>
+    </form>
+    <ui-button id="refresh" icon aria-label="Refresh" title="Refresh"><ui-icon name="refresh-cw"></ui-icon></ui-button>
+    <ui-button id="search" icon aria-label="Search folder" title="Search folder (Ctrl+Shift+F)"><ui-icon name="search"></ui-icon></ui-button>
+    <ui-button id="download" slot="end" disabled icon aria-label="Download" title="Download"><ui-icon name="download"></ui-icon></ui-button>
+    <ui-button slot="end" id="save" variant="primary" title="Save (Ctrl+S)" disabled>Save</ui-button>
+  </ui-toolbar>
+  <ui-split default-width="224">
+    <aside slot="sidebar">
+      <section id="explorer">
+        <header>
+          <strong id="folder">Files</strong>
+          <ui-button id="new-file" icon size="small" aria-label="New file" title="New file"><ui-icon name="plus"></ui-icon></ui-button>
+          <ui-button id="new-folder" icon size="small" aria-label="New folder" title="New folder"><ui-icon name="folder-plus"></ui-icon></ui-button>
+        </header>
+        <ui-tree aria-label="Files"></ui-tree>
+        <ui-empty id="tree-state">
+          <span id="tree-message">Opening folder…</span>
+          <ui-button id="retry" slot="actions" hidden>Try again</ui-button>
+        </ui-empty>
+      </section>
+      <section id="finder" hidden>
+        <header>
+          <strong>Search</strong>
+          <ui-button id="back" icon size="small" aria-label="Show files" title="Show files"><ui-icon name="x"></ui-icon></ui-button>
+        </header>
+        <form id="find">
+          <div>
+            <ui-input id="query" placeholder="Find in files" aria-label="Find in files" required></ui-input>
+            <ui-button type="submit" icon aria-label="Search" title="Search"><ui-icon name="search"></ui-icon></ui-button>
+            <ui-button id="stop" hidden icon aria-label="Cancel search" title="Cancel search"><ui-icon name="square"></ui-icon></ui-button>
+          </div>
+          <div>
+            <ui-checkbox id="case" title="Match case" aria-label="Match case">Aa</ui-checkbox>
+            <ui-checkbox id="regex" title="Regular expression" aria-label="Regular expression">.*</ui-checkbox>
+          </div>
+        </form>
+        <p id="count" role="status"></p>
+        <div id="results"></div>
+      </section>
+    </aside>
+    <main>
+      <ui-tabs aria-label="Open files" addable></ui-tabs>
+      <ui-empty id="welcome">
+        <span>Open a file to start editing.</span>
+        <ui-button slot="actions" id="create">New file</ui-button>
+      </ui-empty>
+      <ui-empty id="redrop" hidden>Drop the file here again</ui-empty>
+      <div id="editor" hidden></div>
+    </main>
+  </ui-split>
+  <ui-statusbar>
+    <span id="filename"></span>
+    <span id="position" slot="end"></span>
+    <span id="format" slot="end"></span>
+  </ui-statusbar>
+  <ui-dialog id="destination" heading="Save as">
+    <div class="destination">
+      <ui-field label="Device"><ui-select id="save-device"></ui-select></ui-field>
+      <div>
+        <ui-button icon id="save-home" aria-label="Home and drives" title="Home and drives"><ui-icon name="house"></ui-icon></ui-button>
+        <ui-button icon id="save-up" aria-label="Parent folder" title="Parent folder"><ui-icon name="arrow-up"></ui-icon></ui-button>
+        <span id="save-folder"></span>
+      </div>
+      <ui-list compact id="folders"></ui-list>
+      <ui-input id="save-name" aria-label="File name"></ui-input>
+      <ui-banner id="save-error" variant="danger" hidden></ui-banner>
+    </div>
+    <ui-button slot="actions" id="save-cancel">Cancel</ui-button>
+    <ui-button slot="actions" id="save-here" variant="primary">Save</ui-button>
+  </ui-dialog>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Photos</title>
+  <link rel="stylesheet" href="/sdk/app.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="/sdk/ui.js"></script>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <main id="library">
+    <ui-toolbar>
+      <ui-select id="device" aria-label="Device"></ui-select>
+      <ui-select id="folder" aria-label="Folder"></ui-select>
+      <ui-button slot="end" id="scan"><ui-icon name="refresh-cw"></ui-icon>Scan now</ui-button>
+      <ui-button slot="end" id="settings" icon title="Photo folders" aria-label="Photo folders"><ui-icon name="settings"></ui-icon></ui-button>
+    </ui-toolbar>
+    <ui-progress hidden id="progress" aria-label="Scanning"></ui-progress>
+    <div id="content">
+      <div id="scroll" tabindex="0" aria-label="Photos by month"><div id="grid"></div></div>
+      <ui-nav id="timeline" aria-label="Jump to month" hidden></ui-nav>
+      <ui-empty id="empty">
+        <ui-icon name="images" size="36"></ui-icon>
+        <div id="empty-text">Loading photos…</div>
+        <ui-button slot="actions" id="start" variant="primary" hidden>Add folder</ui-button>
+      </ui-empty>
+    </div>
+    <ui-statusbar>
+      <span id="count"></span>
+      <span id="status" slot="end"></span>
+    </ui-statusbar>
+  </main>
+
+  <ui-dialog id="folders" heading="Photo folders">
+    <div id="preferences">
+      <ui-field label="Device"><ui-select id="target" aria-label="Device"></ui-select></ui-field>
+      <div id="included"></div>
+      <ui-field label="Add a folder">
+        <ui-input id="path" placeholder="Full folder path" aria-label="Full folder path"></ui-input>
+      </ui-field>
+      <ui-tree id="tree" aria-label="Choose a folder"></ui-tree>
+      <ui-banner id="problem" variant="caution" hidden>
+        <span></span><ui-button slot="actions" size="small">Try again</ui-button>
+      </ui-banner>
+    </div>
+    <ui-button slot="actions" id="done">Close</ui-button>
+    <ui-button slot="actions" id="add" variant="primary" disabled>Add folder</ui-button>
+  </ui-dialog>
+
+  <section id="viewer" hidden aria-label="Viewer">
+    <ui-toolbar>
+      <ui-button id="back" icon aria-label="Back to photos" title="Back to photos (Esc)"><ui-icon name="arrow-left"></ui-icon></ui-button>
+      <span id="filename"></span>
+      <ui-button slot="end" id="prev" icon aria-label="Previous" title="Previous"><ui-icon name="chevron-left"></ui-icon></ui-button>
+      <ui-button slot="end" id="next" icon aria-label="Next" title="Next"><ui-icon name="chevron-right"></ui-icon></ui-button>
+      <ui-button id="download" slot="end" disabled icon aria-label="Download" title="Download"><ui-icon name="download"></ui-icon></ui-button>
+      <ui-button slot="end" id="info" icon aria-label="Photo details" title="Photo details" aria-pressed="false"><ui-icon name="info"></ui-icon></ui-button>
+      <ui-button slot="end" id="full" icon aria-label="Full screen" title="Full screen"><ui-icon name="maximize-2"></ui-icon></ui-button>
+    </ui-toolbar>
+    <div id="view">
+      <div id="stage">
+        <div id="canvas"></div>
+        <ui-empty id="message">
+          <ui-icon id="symbol" name="image" size="36"></ui-icon>
+          <div id="reason"></div>
+          <ui-button id="retry" slot="actions">Try again</ui-button>
+        </ui-empty>
+        <ui-button id="fit" size="small" title="Fit to window" hidden></ui-button>
+      </div>
+      <aside hidden id="details"><ui-facts></ui-facts></aside>
+    </div>
+  </section>
+</body>
+</html>

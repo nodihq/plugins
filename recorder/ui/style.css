@@ -1,0 +1,49 @@
+main { min-width: 0; }
+[hidden] { display: none !important; }
+#deck { padding: 16px; background: var(--surface-subtle); border-bottom: 1px solid var(--border); }
+ui-cascader, #destination { width: 100%; min-width: 0; --_ui-control-bg: var(--surface); }
+#readout { margin: 15px auto 10px; text-align: center; }
+#elapsed { display: block; font: 500 clamp(38px, 11vw, 58px)/1.1 var(--font); font-variant-numeric: tabular-nums; letter-spacing: -.045em; }
+#state { font-size: var(--text-s); color: var(--text-secondary); }
+.recording #state { color: var(--danger); }
+#level { display: flex; gap: 3px; height: 16px; margin: 0 auto 18px; }
+#level i { flex: 1; border-radius: 2px; background: var(--border); }
+#level i.on { background: var(--positive); }
+#level i.on:nth-child(n+32) { background: var(--caution); }
+#level i.on:nth-child(n+38) { background: var(--danger); }
+.controls { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 8px; }
+.controls ui-button::part(control) { gap: 7px; border-radius: 18px; padding-inline: 14px; }
+.dot { width: 11px; height: 11px; border-radius: 50%; background: currentColor; }
+.recording .dot { border-radius: 2px; }
+#listen[aria-pressed="true"]::part(control) { color: var(--accent); border-color: currentColor; }
+#running > div, header, #storage, .row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+#running > div { margin-top: 10px; font-size: var(--text-s); }
+#running time { font-variant-numeric: tabular-nums; }
+#running span, #path, .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; flex: 1; }
+#library { padding: 12px 16px; }
+header h2 { margin-right: auto; }
+#libraryDevice { min-width: 0; max-width: 56%; }
+#storage { margin: 4px 0 8px; color: var(--text-secondary); font-size: var(--text-s); }
+#storage ui-icon, ui-button { flex-shrink: 0; }
+.row { padding: 10px 0; border-top: 1px solid var(--border); user-select: none; }
+.row:hover { background: var(--surface-hover); }
+.row > div { min-width: 0; flex: 1; }
+.name { font-weight: 500; }
+.row small { display: block; font-variant-numeric: tabular-nums; }
+.row ui-button::part(control) { border-radius: 50%; }
+.row.active .name { color: var(--danger); }
+#more { display: flex; margin: 4px auto; }
+#folders { display: block; height: min(240px, 38vh); margin-block: 10px; }
+#target { overflow-wrap: anywhere; }
+#pickError { margin-top: 8px; }
+@media (max-width: 370px) {
+  #deck, #library { padding-inline: 12px; }
+  .controls { grid-template-columns: 1fr 1fr; }
+  #output { grid-column: 1 / -1; }
+}
+@media (max-height: 400px) {
+  #deck { padding-block: 10px; }
+  #readout { margin-block: 6px; }
+  #elapsed { font-size: 32px; }
+  #level { margin-bottom: 10px; height: 10px; }
+}

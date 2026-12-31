@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Commands</title>
+    <link rel="stylesheet" href="/sdk/app.css">
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="/sdk/ui.js"></script>
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <ui-split default-width="200">
+      <aside slot="sidebar">
+        <div class="search">
+          <ui-input id="search" type="search" placeholder="Search" aria-label="Search commands"></ui-input>
+          <ui-button id="new" icon title="New command" aria-label="New command"><ui-icon name="plus"></ui-icon></ui-button>
+        </div>
+        <ui-nav id="library" aria-label="Commands"></ui-nav>
+        <ui-empty id="no-match" hidden>No matches</ui-empty>
+      </aside>
+
+      <main>
+        <ui-empty id="empty">
+          <ui-icon name="square-terminal" size="36"></ui-icon>
+          <h2 id="empty-title">Loading commands…</h2>
+          <ui-button id="create" slot="actions" variant="primary" hidden>New command</ui-button>
+        </ui-empty>
+
+        <section id="command" hidden>
+          <header class="row">
+            <h1 id="title"></h1>
+            <ui-button id="edit" size="small">Edit</ui-button>
+            <ui-menu-button id="more" icon aria-label="More actions">
+              <ui-icon name="ellipsis"></ui-icon>
+              <ui-menu-item value="duplicate">Duplicate…</ui-menu-item>
+              <ui-divider></ui-divider>
+              <ui-menu-item value="delete" danger>Delete</ui-menu-item>
+            </ui-menu-button>
+          </header>
+          <p id="description" class="secondary"></p>
+          <pre id="script" dir="ltr"></pre>
+          <ui-banner id="changed" variant="caution" hidden>
+            This command changed on another device.
+            <ui-button slot="actions" size="small" id="review">View changes</ui-button>
+          </ui-banner>
+          <h3 id="devices-label">Devices</h3>
+          <div id="devices" role="group" aria-labelledby="devices-label"></div>
+          <div class="run-bar">
+            <span id="targets" class="secondary"></span>
+            <ui-button id="run" variant="primary" disabled><ui-icon name="play" size="14"></ui-icon>Run</ui-button>
+          </div>
+        </section>
+
+        <section id="results" hidden>
+          <header class="row">
+            <h2>Output</h2>
+            <ui-button id="stop-all" size="small" variant="danger">Stop all</ui-button>
+          </header>
+          <div id="cards"></div>
+        </section>
+      </main>
+    </ui-split>
+
+    <ui-dialog id="editor" heading="New command">
+      <form id="editor-form" class="stack" novalidate>
+        <div class="fields">
+          <ui-field label="Name"><ui-input id="name" required autofocus></ui-input></ui-field>
+          <ui-field label="Group"><ui-input id="group" placeholder="Ungrouped"></ui-input></ui-field>
+        </div>
+        <ui-field label="Command" hint="Use {{name}} or {{name=default}} for parameters.">
+          <ui-textarea id="text" aria-label="Command" rows="6" spellcheck="false" required></ui-textarea>
+        </ui-field>
+        <ui-field label="Description (optional)"><ui-input id="note"></ui-input></ui-field>
+        <ui-banner id="editor-error" variant="danger" hidden></ui-banner>
+      </form>
+      <ui-button slot="actions" id="discard">Cancel</ui-button>
+      <ui-button slot="actions" type="submit" form="editor-form" variant="primary">Save</ui-button>
+    </ui-dialog>
+
+    <ui-dialog id="parameters" heading="Run command">
+      <div class="stack">
+        <div id="inputs" class="fields"></div>
+        <p id="hint" class="secondary">Values are inserted as typed, so add any shell quotes yourself.</p>
+        <h3>Command preview</h3>
+        <pre id="preview" dir="ltr"></pre>
+        <ui-banner id="run-error" variant="caution" hidden>
+          <span id="problem"></span>
+          <ui-button slot="actions" id="retry-info" size="small" hidden>Try again</ui-button>
+        </ui-banner>
+        <p id="dialog-targets"></p>
+      </div>
+      <ui-button slot="actions" id="cancel">Cancel</ui-button>
+      <ui-button slot="actions" id="confirm" variant="primary">Run</ui-button>
+    </ui-dialog>
+
+    <ui-dialog id="closing" heading="Stop running commands?">
+      Closing this window will stop all running commands and discard their output.
+      <ui-button slot="actions" id="keep" autofocus>Cancel</ui-button>
+      <ui-button slot="actions" id="close" variant="danger">Stop and close</ui-button>
+    </ui-dialog>
+
+    <template id="result">
+      <article>
+        <header class="row">
+          <div class="identity">
+            <h3></h3>
+            <div class="secondary command-name"></div>
+          </div>
+          <div class="actions">
+            <ui-button class="copy" icon size="small" aria-label="Copy output" title="Copy output" disabled>
+              <ui-icon name="copy" size="15"></ui-icon>
+            </ui-button>
+            <ui-button class="download" size="small" disabled icon aria-label="Download" title="Download"><ui-icon name="download"></ui-icon></ui-button>
+            <ui-button class="stop" size="small" variant="danger">Stop</ui-button>
+            <ui-button class="again" size="small" hidden>Run again</ui-button>
+          </div>
+        </header>
+        <p class="trimmed secondary" hidden>Earlier output removed. Showing the last 1 MB.</p>
+        <pre class="output" dir="ltr" tabindex="0" hidden></pre>
+        <p class="status" role="status">Starting…</p>
+      </article>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,141 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "nodihq.backup",
+  "name": "Backup",
+  "author": "Nodi HQ",
+  "category": "utilities",
+  "description": "Back up a folder to another device and restore files from earlier versions.",
+  "version": "1.1.2",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "ui/index.html",
+      "size": {
+        "width": 800,
+        "height": 560
+      },
+      "minSize": {
+        "width": 480,
+        "height": 340
+      },
+      "multiple": false,
+      "ports": {}
+    }
+  },
+  "permissions": {
+    "devices": true,
+    "internet": false,
+    "systemAccess": "always",
+    "capabilities": [
+      {
+        "name": "system.files",
+        "version": 1,
+        "operations": [
+          "stat",
+          "list",
+          "read",
+          "write",
+          "mkdir",
+          "rename",
+          "remove"
+        ]
+      }
+    ]
+  },
+  "backend": {
+    "type": "wasm",
+    "main": "backup.wasm",
+    "events": [
+      "start",
+      "devices"
+    ],
+    "alwaysRunning": false,
+    "operations": {
+      "list": {
+        "description": "List backups on this device",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": false
+      },
+      "save": {
+        "description": "Create or edit a backup",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "run": {
+        "description": "Queue a backup",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "restore": {
+        "description": "Queue a restore",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "stop": {
+        "description": "Stop a queued or running job",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "delete": {
+        "description": "Forget a backup without deleting files",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "details": {
+        "description": "Read a page of run details",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": false
+      }
+    }
+  }
+}

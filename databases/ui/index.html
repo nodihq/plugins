@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Databases</title>
+  <link rel="stylesheet" href="/sdk/app.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="/sdk/ui.js"></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <ui-split width="224">
+    <aside slot="sidebar">
+      <div class="bar">
+        <strong class="grow">Connections</strong>
+        <ui-button icon id="refresh" aria-label="Refresh connections" title="Refresh connections"><ui-icon name="refresh-cw"></ui-icon></ui-button>
+        <ui-button icon id="create" aria-label="New connection" title="New connection"><ui-icon name="plus"></ui-icon></ui-button>
+      </div>
+      <div class="search"><ui-input id="search" type="search" placeholder="Filter tables" aria-label="Filter tables"></ui-input></div>
+      <ui-tree id="tree" aria-label="Databases"></ui-tree>
+      <ui-empty id="empty">Loading connections…</ui-empty>
+      <small id="offline" class="context" hidden></small>
+      <div class="bar footer">
+        <ui-button id="save-file" size="small" hidden>Save as connection</ui-button>
+        <ui-button id="sql" disabled>New query</ui-button>
+        <ui-menu-button id="actions" icon aria-label="Connection actions" disabled>
+          <ui-icon name="ellipsis"></ui-icon>
+          <ui-menu-item value="edit">Edit connection…</ui-menu-item>
+          <ui-menu-item value="remove" danger>Remove connection</ui-menu-item>
+        </ui-menu-button>
+      </div>
+    </aside>
+    <main>
+      <ui-tabs addable aria-label="Open tabs"></ui-tabs>
+      <ui-empty id="welcome">Open a table or start a query.<ui-button id="start" slot="actions" variant="primary">New connection</ui-button></ui-empty>
+      <div id="panes"></div>
+    </main>
+  </ui-split>
+  <ui-dialog id="profile" heading="New connection">
+    <form id="settings">
+      <ui-field label="Name"><ui-input name="name" required autofocus></ui-input></ui-field>
+      <div class="pair">
+        <ui-field label="Device"><ui-select name="device"></ui-select></ui-field>
+        <ui-field label="Type"><ui-select name="kind"></ui-select></ui-field>
+      </div>
+      <div id="network" class="stack">
+        <div class="pair host">
+          <ui-field label="Host"><ui-input name="host"></ui-input></ui-field>
+          <ui-field label="Port"><ui-input name="port" type="number" min="1" max="65535"></ui-input></ui-field>
+        </div>
+        <ui-field label="Database" id="db-field"><ui-input name="database"></ui-input></ui-field>
+        <div class="pair">
+          <ui-field label="Username"><ui-input name="user"></ui-input></ui-field>
+          <ui-field label="Password"><ui-input name="secret" type="password"></ui-input></ui-field>
+        </div>
+        <ui-field label="TLS"><ui-select name="tls">
+          <option value="off">Off</option><option value="on">On</option><option value="skip">On without certificate verification</option>
+        </ui-select></ui-field>
+      </div>
+      <div id="local" hidden class="inline">
+        <ui-input name="path" readonly placeholder="SQLite file" aria-label="SQLite file"></ui-input>
+        <ui-button id="choose">Browse…</ui-button>
+      </div>
+      <ui-banner hidden id="profile-message"></ui-banner>
+    </form>
+    <ui-button slot="actions" id="test">Test connection</ui-button>
+    <ui-button slot="actions" data-close>Cancel</ui-button>
+    <ui-button slot="actions" variant="primary" type="submit" form="settings" id="store">Save</ui-button>
+  </ui-dialog>
+  <ui-dialog id="picker" heading="Choose a file">
+    <div class="stack">
+      <ui-field label="Device"><ui-select id="device"></ui-select></ui-field>
+      <div class="inline">
+        <ui-button icon aria-label="Home and drives" id="home"><ui-icon name="house"></ui-icon></ui-button>
+        <ui-button icon aria-label="Parent folder" id="up"><ui-icon name="arrow-up"></ui-icon></ui-button>
+        <span class="grow" id="folder"></span>
+      </div>
+      <ui-list compact id="entries"></ui-list>
+      <ui-input id="filename" aria-label="File name"></ui-input>
+      <ui-banner variant="danger" id="picker-message" hidden></ui-banner>
+    </div>
+    <ui-button slot="actions" data-close>Cancel</ui-button>
+    <ui-button slot="actions" id="download" hidden><ui-icon name="download"></ui-icon>Download</ui-button>
+    <ui-button slot="actions" variant="primary" id="pick">Open</ui-button>
+  </ui-dialog>
+  <ui-dialog id="cell" heading="Value">
+    <div class="stack">
+      <ui-textarea rows="8" aria-label="Value" spellcheck="false"></ui-textarea>
+      <ui-checkbox>NULL</ui-checkbox>
+      <ui-banner variant="danger" hidden></ui-banner>
+    </div>
+    <ui-button slot="actions" data-close>Cancel</ui-button>
+    <ui-button slot="actions" id="apply" variant="primary">Apply</ui-button>
+  </ui-dialog>
+  <ui-dialog id="filter" heading="Filter rows">
+    <div class="stack">
+      <ui-select aria-label="Column" id="column"></ui-select>
+      <ui-select aria-label="Comparison" id="op">
+        <option value="eq">Equals</option><option value="contains">Contains</option>
+        <option value="gt">Greater than</option><option value="lt">Less than</option><option value="null">Is null</option>
+      </ui-select>
+      <ui-input id="term" aria-label="Value" placeholder="Value"></ui-input>
+    </div>
+    <ui-button slot="actions" data-close>Cancel</ui-button>
+    <ui-button slot="actions" id="filter-apply" variant="primary">Apply</ui-button>
+  </ui-dialog>
+</body>
+</html>

@@ -1,0 +1,188 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "nodihq.docker",
+  "name": "Docker",
+  "author": "Nodi HQ",
+  "category": "developer-tools",
+  "description": "Manage containers and images, follow logs and run commands on a device.",
+  "version": "1.0.3",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "ui/index.html",
+      "size": {
+        "width": 800,
+        "height": 540
+      },
+      "minSize": {
+        "width": 380,
+        "height": 300
+      },
+      "multiple": true,
+      "ports": {}
+    }
+  },
+  "permissions": {
+    "devices": true,
+    "internet": false,
+    "systemAccess": "login",
+    "capabilities": [
+      {
+        "name": "system.shell",
+        "version": 1,
+        "operations": ["exec"]
+      }
+    ]
+  },
+  "backend": {
+    "type": "javascript",
+    "main": "backend/main.js",
+    "events": [],
+    "alwaysRunning": false,
+    "operations": {
+      "containers": {
+        "description": "List all containers and their Compose projects",
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["device"],
+          "properties": {
+            "device": { "type": "string", "minLength": 1 }
+          }
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": false
+      },
+      "stats": {
+        "description": "Sample container CPU and memory usage",
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["device"],
+          "properties": {
+            "device": { "type": "string", "minLength": 1 }
+          }
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": false
+      },
+      "images": {
+        "description": "List images and check container references",
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["device"],
+          "properties": {
+            "device": { "type": "string", "minLength": 1 }
+          }
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": false
+      },
+      "logs": {
+        "description": "Follow a container’s last 500 log lines and new output",
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["device", "id"],
+          "properties": {
+            "device": { "type": "string", "minLength": 1 },
+            "id": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false
+        },
+        "effects": false,
+        "twoWay": true,
+        "public": false
+      },
+      "container": {
+        "description": "Start, stop, restart or remove a container",
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["device", "action", "id"],
+          "properties": {
+            "device": { "type": "string", "minLength": 1 },
+            "action": { "type": "string", "enum": ["start", "stop", "restart", "rm"] },
+            "id": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+          }
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "remove-images": {
+        "description": "Remove the selected unused images",
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["device", "images"],
+          "properties": {
+            "device": { "type": "string", "minLength": 1 },
+            "images": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "tags"],
+                "properties": {
+                  "id": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+                  "tags": {
+                    "type": "array",
+                    "items": { "type": "string", "minLength": 1 }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "run": {
+        "description": "Run a shell command in a container",
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["device", "id", "command"],
+          "properties": {
+            "device": { "type": "string", "minLength": 1 },
+            "id": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "command": { "type": "string", "minLength": 1 }
+          }
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false
+        },
+        "effects": true,
+        "twoWay": true,
+        "public": false
+      }
+    }
+  }
+}

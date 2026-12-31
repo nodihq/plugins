@@ -1,0 +1,179 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "nodihq.shortcuts",
+  "name": "Shortcuts",
+  "author": "Nodi HQ",
+  "category": "productivity",
+  "description": "Run commands, copy files and send notifications across devices, on demand or on a schedule.",
+  "version": "1.1.3",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "ui/index.html",
+      "size": {
+        "width": 850,
+        "height": 650
+      },
+      "minSize": {
+        "width": 480,
+        "height": 330
+      },
+      "multiple": false,
+      "close": "ask",
+      "ports": {}
+    }
+  },
+  "permissions": {
+    "devices": true,
+    "internet": false,
+    "systemAccess": "always",
+    "capabilities": [
+      {
+        "name": "system.files",
+        "version": 1,
+        "operations": [
+          "roots",
+          "list",
+          "mkdir",
+          "read",
+          "write"
+        ]
+      },
+      {
+        "name": "system.shell",
+        "version": 1,
+        "operations": [
+          "exec"
+        ]
+      },
+      {
+        "name": "plugin.nodihq.notify",
+        "version": 1,
+        "operations": [
+          "channels",
+          "send"
+        ]
+      }
+    ]
+  },
+  "backend": {
+    "type": "javascript",
+    "main": "backend/main.js",
+    "events": [
+      "start",
+      "devices"
+    ],
+    "alwaysRunning": false,
+    "operations": {
+      "list": {
+        "description": "List shortcut names, triggers and status",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": false
+      },
+      "get": {
+        "description": "Read a shortcut for editing",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": false
+      },
+      "save": {
+        "description": "Save a shortcut on this device",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "delete": {
+        "description": "Delete a shortcut and its history",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "run": {
+        "description": "Queue a manual run",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "stop": {
+        "description": "Stop a queued or running shortcut",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "history": {
+        "description": "Read run history or one run",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": false,
+        "public": false
+      },
+      "watch": {
+        "description": "Follow the progress of a run",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": false,
+        "twoWay": true,
+        "public": false
+      },
+      "zones": {
+        "description": "Refresh time zone transitions",
+        "input": {
+          "type": "object"
+        },
+        "output": {
+          "type": "object"
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      }
+    }
+  }
+}

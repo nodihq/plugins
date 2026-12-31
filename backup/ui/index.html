@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backup</title>
+  <link rel="stylesheet" href="/sdk/app.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="/sdk/ui.js"></script>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <ui-split id="app" default-width="212">
+    <aside slot="sidebar">
+      <header>
+        <h2>Tasks</h2>
+        <ui-button id="new" icon aria-label="New backup" title="New backup"><ui-icon name="plus"></ui-icon></ui-button>
+      </header>
+      <div class="scroll">
+        <ui-list id="tasks"></ui-list>
+        <section id="unavailable"></section>
+      </div>
+      <footer>
+        <small id="count">Loading…</small>
+        <ui-button id="refresh" variant="text" icon aria-label="Refresh" title="Refresh"><ui-icon name="refresh-cw"></ui-icon></ui-button>
+      </footer>
+    </aside>
+    <main>
+      <ui-empty id="empty">
+        <ui-icon name="folder-open" size="32"></ui-icon>
+        <span id="empty-text">Loading backups…</span>
+        <ui-button slot="actions" variant="primary" id="create">New backup</ui-button>
+      </ui-empty>
+      <article id="task" hidden>
+        <div class="row">
+          <h1 id="title"></h1>
+          <ui-menu-button icon id="menu" aria-label="Task options">
+            <ui-icon name="ellipsis"></ui-icon>
+            <ui-menu-item value="edit">Edit…</ui-menu-item>
+            <ui-divider></ui-divider>
+            <ui-menu-item value="delete" danger>Delete…</ui-menu-item>
+          </ui-menu-button>
+        </div>
+        <dl>
+          <dt>From</dt><dd id="source"></dd>
+          <dt>To</dt><dd id="target"></dd>
+          <dt>Schedule</dt><dd id="schedule"></dd>
+          <dt>Versions</dt><dd id="keep"></dd>
+        </dl>
+        <div class="row actions">
+          <ui-button id="run" variant="primary">Back up now</ui-button>
+          <ui-button id="stop" hidden>Stop</ui-button>
+          <ui-button id="restore">Restore…</ui-button>
+        </div>
+        <section id="live" aria-label="Progress" hidden>
+          <div class="row"><strong id="state"></strong><span id="rate"></span></div>
+          <ui-progress aria-label="Working"></ui-progress>
+          <code id="current"></code>
+          <span id="amount"></span>
+        </section>
+        <hr>
+        <div class="row history">
+          <h2>Recent runs</h2>
+          <ui-select id="history" aria-label="Run"></ui-select>
+        </div>
+        <section id="result"></section>
+      </article>
+    </main>
+  </ui-split>
+
+  <ui-dialog id="editor" heading="New backup">
+    <div class="stack">
+      <ui-field label="Name"><ui-input id="name" autofocus placeholder="Backup name"></ui-input></ui-field>
+      <div class="folder-row"><div><strong>From</strong><div id="from"></div></div><ui-button id="choose-from">Choose…</ui-button></div>
+      <div class="folder-row"><div><strong>To</strong><div id="to"></div></div><ui-button id="choose-to">Choose…</ui-button></div>
+      <div class="row form">
+        <ui-field label="Schedule">
+          <ui-select id="frequency">
+            <option value="manual">Manually</option><option value="hourly">Hourly</option>
+            <option value="daily">Daily</option><option value="weekly">Weekly</option>
+          </ui-select>
+        </ui-field>
+        <ui-field label="Day" id="day-field"><ui-select id="day"></ui-select></ui-field>
+        <ui-field label="Time" id="time-field"><ui-input type="time" id="time"></ui-input></ui-field>
+      </div>
+      <small id="zone"></small>
+      <ui-field label="Keep old versions for (days)"><ui-input type="number" min="1" id="days"></ui-input></ui-field>
+      <ui-banner variant="danger" id="edit-error" hidden></ui-banner>
+    </div>
+    <ui-button slot="actions" data-close>Cancel</ui-button>
+    <ui-button slot="actions" id="save" variant="primary">Save</ui-button>
+  </ui-dialog>
+
+  <ui-dialog id="picker" heading="Choose folder">
+    <div class="stack">
+      <ui-select aria-label="Device" id="device"></ui-select>
+      <div class="row">
+        <ui-button icon id="home" aria-label="Home" title="Home"><ui-icon name="house"></ui-icon></ui-button>
+        <ui-button icon id="up" aria-label="Parent folder" title="Parent folder"><ui-icon name="arrow-up"></ui-icon></ui-button>
+        <ui-input id="path" aria-label="Path" spellcheck="false"></ui-input>
+        <ui-button id="go">Go</ui-button>
+      </div>
+      <div class="browser" id="folders"></div>
+      <ui-banner id="pick-error" variant="danger" hidden></ui-banner>
+    </div>
+    <ui-button slot="actions" data-close>Cancel</ui-button>
+    <ui-button slot="actions" variant="primary" id="use">Choose folder</ui-button>
+  </ui-dialog>
+
+  <ui-dialog id="recovery" heading="Restore files">
+    <div class="stack">
+      <ui-select id="version" aria-label="Backup version"></ui-select>
+      <div class="row">
+        <ui-button id="back" icon aria-label="Parent folder" title="Parent folder"><ui-icon name="arrow-up"></ui-icon></ui-button>
+        <code id="location"></code>
+      </div>
+      <div class="browser" id="entries"></div>
+      <small id="selected"></small>
+      <div class="folder-row"><div><strong>Restore to</strong><div id="destination"></div></div><ui-button id="choose-destination">Choose…</ui-button></div>
+      <ui-field label="If a name is taken">
+        <ui-select id="collision"><option value="rename">Keep both</option><option value="replace">Replace files and merge folders</option></ui-select>
+      </ui-field>
+      <ui-banner variant="danger" id="restore-error" hidden></ui-banner>
+    </div>
+    <ui-button slot="actions" data-close>Cancel</ui-button>
+    <ui-button slot="actions" variant="primary" id="copy">Restore</ui-button>
+  </ui-dialog>
+
+  <ui-dialog id="confirm" heading="Delete task?">
+    <p id="question"></p>
+    <ui-banner variant="danger" id="delete-error" hidden></ui-banner>
+    <ui-button slot="actions" data-close>Cancel</ui-button>
+    <ui-button slot="actions" id="delete" variant="danger">Delete task</ui-button>
+  </ui-dialog>
+</body>
+</html>

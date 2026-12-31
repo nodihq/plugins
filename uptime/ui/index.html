@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uptime</title>
+  <link rel="stylesheet" href="/sdk/app.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="/sdk/ui.js"></script>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <main id="app">
+    <ui-pages id="nav">
+      <ui-page id="overview" name="overview">
+        <ui-toolbar>
+          <h2>Checks</h2>
+          <small id="count"></small>
+          <ui-button slot="end" icon id="refresh" aria-label="Refresh" title="Refresh"><ui-icon name="refresh-cw"></ui-icon></ui-button>
+          <ui-button slot="end" id="add" variant="primary" disabled><ui-icon name="plus"></ui-icon> New check</ui-button>
+        </ui-toolbar>
+        <div class="scroll">
+          <div id="warnings"></div>
+          <ui-empty id="empty">Loading checks…</ui-empty>
+          <div id="table" hidden>
+            <div class="head">
+              <span>Name</span>
+              <div class="values"><span>Status</span><span>Response</span><span title="Uptime over the last 30 days">30d up</span></div>
+            </div>
+            <ui-list id="rows" aria-label="Checks"></ui-list>
+          </div>
+        </div>
+      </ui-page>
+      <ui-page id="detail" name="detail">
+        <div slot="header" class="detail-header">
+          <h2 id="title"></h2>
+          <ui-button id="pause">Pause</ui-button>
+          <ui-button id="edit">Edit</ui-button>
+          <ui-menu-button icon id="more" aria-label="More actions">
+            <ui-icon name="ellipsis"></ui-icon>
+            <ui-menu-item id="delete" danger value="delete">Delete check</ui-menu-item>
+          </ui-menu-button>
+        </div>
+        <div class="scroll" id="details">
+          <div id="problem"></div>
+          <ui-empty id="loading">Loading history…</ui-empty>
+          <article hidden>
+            <div id="alert"></div>
+            <div class="inset">
+              <div class="line">
+                <ui-status id="state"></ui-status>
+                <span id="reason"></span>
+                <span id="origin"></span>
+              </div>
+              <div class="facts">
+                <div><small>Response</small><strong id="response"></strong></div>
+                <div><small>Uptime · 30 days</small><strong id="ratio"></strong></div>
+                <div><small>Last checked</small><strong id="checked"></strong></div>
+              </div>
+              <div class="line chart-head">
+                <h3>Response time</h3>
+                <ui-segmented aria-label="Time range" id="range" size="small" value="1">
+                  <option value="1">24h</option>
+                  <option value="7">7d</option>
+                  <option value="30">30d</option>
+                </ui-segmented>
+              </div>
+              <div id="plot">
+                <svg id="graph" role="img" aria-label="Response time in milliseconds"></svg>
+                <small id="no-data">No measurements</small>
+              </div>
+              <div class="line info"><span>Alerts</span><span id="alerts"></span></div>
+              <div class="line info" id="certificate" hidden><span>Certificate expires</span><span id="expiry"></span></div>
+              <h3>Outages · 30 days</h3>
+              <div id="outages"></div>
+              <ui-button id="older" size="small" hidden>Show older outages</ui-button>
+            </div>
+          </article>
+        </div>
+      </ui-page>
+    </ui-pages>
+  </main>
+
+  <ui-dialog id="editor" heading="New check">
+    <form id="settings" novalidate>
+      <ui-banner id="error" variant="danger" hidden></ui-banner>
+      <ui-field label="Name"><ui-input id="name" required autofocus maxlength="160"></ui-input></ui-field>
+      <div class="pair">
+        <ui-field label="Check from"><ui-select id="device" required></ui-select></ui-field>
+        <ui-field label="Every"><ui-select id="minutes">
+          <option value="1">1 minute</option><option value="5">5 minutes</option>
+          <option value="15">15 minutes</option><option value="30">30 minutes</option>
+          <option value="60">1 hour</option>
+        </ui-select></ui-field>
+      </div>
+      <ui-segmented id="method" aria-label="Method" value="http">
+        <option value="http">HTTP(S)</option><option value="tcp">TCP</option>
+      </ui-segmented>
+      <div id="target">
+        <ui-field id="address-label" label="URL"><ui-input id="address" required maxlength="16384" spellcheck="false" autocomplete="off"></ui-input></ui-field>
+        <ui-field id="port-label" label="Port" hidden><ui-input type="number" min="1" max="65535" id="port"></ui-input></ui-field>
+      </div>
+      <ui-field id="codes-label" label="Expected status" hint="Use a code, a range or a list, such as 200, 301-303.">
+        <ui-input id="codes" placeholder="200-399" maxlength="512"></ui-input>
+      </ui-field>
+      <ui-field id="contains-label" label="Required text">
+        <ui-input id="contains" placeholder="Optional" spellcheck="false" maxlength="16384"></ui-input>
+      </ui-field>
+      <ui-field id="notify" label="Alerts"><ui-select id="channel"></ui-select></ui-field>
+      <small id="warning" hidden></small>
+    </form>
+    <ui-button slot="actions" id="cancel">Cancel</ui-button>
+    <ui-button slot="actions" id="save" type="submit" form="settings" variant="primary">Save</ui-button>
+  </ui-dialog>
+</body>
+</html>

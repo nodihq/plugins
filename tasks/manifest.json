@@ -1,0 +1,33 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "nodihq.tasks",
+  "name": "Tasks",
+  "author": "Nodi HQ",
+  "category": "productivity",
+  "description": "Organize tasks in lists, see what’s due today and get reminders across your devices.",
+  "version": "1.0.2",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "ui/index.html",
+      "size": { "width": 680, "height": 510 },
+      "minSize": { "width": 420, "height": 320 },
+      "multiple": false,
+      "ports": {}
+    }
+  },
+  "permissions": {
+    "devices": false,
+    "internet": false,
+    "systemAccess": "none",
+    "capabilities": []
+  },
+  "backend": {
+    "type": "javascript",
+    "main": "backend/main.js",
+    "events": ["start", "data"],
+    "alwaysRunning": false,
+    "operations": {}
+  }
+}

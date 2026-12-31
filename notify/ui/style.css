@@ -1,0 +1,129 @@
+[hidden] {
+  display: none !important;
+}
+
+body {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+ui-toolbar > ui-icon {
+  color: var(--text-secondary);
+  flex: none;
+}
+
+#device,
+#device-name {
+  min-width: 0;
+  flex: 1;
+}
+
+#device-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-1);
+}
+
+ui-empty {
+  min-height: 100%;
+}
+
+ui-list-item {
+  padding-block: var(--space-1);
+}
+
+ui-list-item + ui-list-item {
+  border-top: 1px solid var(--border);
+}
+
+ui-list-item > ui-icon {
+  color: var(--accent);
+}
+
+ui-badge {
+  margin-inline-start: var(--space-2);
+}
+
+li {
+  display: grid;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+  padding-block: var(--space-3);
+}
+
+time {
+  font-variant-numeric: tabular-nums;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+ui-status {
+  flex: none;
+}
+
+.reason {
+  color: var(--danger);
+  font-size: var(--text-s);
+}
+
+form,
+section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+form {
+  width: min(360px, 100%, 100vw - 64px);
+}
+
+.pair,
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(100px, 38%);
+  gap: var(--space-2);
+  align-items: end;
+}
+
+.header {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  margin-block-start: var(--space-2);
+}
+
+ui-input,
+ui-select,
+ui-textarea {
+  width: 100%;
+  min-width: 0;
+}
+
+ui-textarea::part(control) {
+  font: var(--text-s)/1.5 var(--font-mono);
+}
+
+@media (max-width: 380px) {
+  ui-list-item {
+    --_ui-list-gap: var(--space-2);
+    --_ui-list-padding: var(--space-2);
+  }
+
+  ui-list-item > ui-icon {
+    display: none;
+  }
+}

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recorder</title>
+  <link rel="stylesheet" href="/sdk/app.css">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="/sdk/ui.js"></script>
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <main>
+    <section id="deck">
+      <ui-cascader id="source" aria-label="Source" placeholder="Choose input"></ui-cascader>
+      <div id="readout">
+        <time id="elapsed">00:00</time>
+        <span id="state">Ready</span>
+      </div>
+      <div id="level" role="meter" aria-label="Input level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+      <div class="controls">
+        <ui-button id="record" size="large" variant="danger"><span class="dot"></span><span id="recText">Record</span></ui-button>
+        <ui-button id="listen" size="large"><ui-icon name="volume-2"></ui-icon><span id="listenText">Listen</span></ui-button>
+        <ui-cascader id="output" aria-label="Listen on" placeholder="Choose output"></ui-cascader>
+      </div>
+      <div id="running"></div>
+    </section>
+    <section id="library">
+      <header>
+        <h2>Recordings</h2>
+        <ui-select id="libraryDevice" aria-label="Recordings on"></ui-select>
+        <ui-button id="refresh" icon variant="text" aria-label="Refresh"><ui-icon name="refresh-cw"></ui-icon></ui-button>
+      </header>
+      <div id="storage">
+        <ui-icon name="folder"></ui-icon><span id="path"></span>
+        <ui-button id="changeFolder" variant="text" size="small">Change…</ui-button>
+      </div>
+      <div id="files"></div>
+      <ui-button id="more" variant="text" hidden>Show more</ui-button>
+    </section>
+  </main>
+  <ui-dialog id="rename" heading="Rename recording">
+    <form id="renameForm">
+      <ui-field label="Name" id="nameField"><ui-input id="name" required autofocus></ui-input></ui-field>
+    </form>
+    <ui-button slot="actions" id="cancelRename">Cancel</ui-button>
+    <ui-button slot="actions" type="submit" form="renameForm" variant="primary">Rename</ui-button>
+  </ui-dialog>
+  <ui-dialog id="picker" heading="Save a copy">
+    <ui-select id="destination" aria-label="Device"></ui-select>
+    <ui-tree id="folders" aria-label="Folders"></ui-tree>
+    <div id="target" class="secondary"></div>
+    <ui-banner id="pickError" variant="danger" hidden></ui-banner>
+    <ui-button slot="actions" id="cancelPicker">Cancel</ui-button>
+    <ui-button slot="actions" variant="primary" id="save">Save</ui-button>
+  </ui-dialog>
+</body>
+</html>

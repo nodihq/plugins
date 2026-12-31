@@ -1,0 +1,88 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "nodihq.processes",
+  "name": "Processes",
+  "author": "Nodi HQ",
+  "category": "system",
+  "description": "See CPU and memory use, end processes and manage services on a device.",
+  "version": "1.1.1",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "ui/index.html",
+      "size": { "width": 860, "height": 560 },
+      "minSize": { "width": 480, "height": 340 },
+      "multiple": false,
+      "ports": {}
+    }
+  },
+  "permissions": {
+    "devices": true,
+    "internet": false,
+    "systemAccess": "login",
+    "capabilities": []
+  },
+  "backend": {
+    "type": "native",
+    "main": {
+      "linux/amd64": ["native/linux-amd64/processes"],
+      "linux/arm64": ["native/linux-arm64/processes"],
+      "darwin/amd64": ["native/darwin-amd64/processes"],
+      "darwin/arm64": ["native/darwin-arm64/processes"],
+      "windows/amd64": ["native/windows-amd64/processes.exe"]
+    },
+    "needs": "",
+    "events": [],
+    "alwaysRunning": false,
+    "operations": {
+      "watch": {
+        "description": "Streams process or service snapshots",
+        "input": {
+          "type": "object",
+          "required": ["view"],
+          "properties": { "view": { "enum": ["processes", "services"] } },
+          "additionalProperties": false
+        },
+        "output": { "type": "object", "additionalProperties": false },
+        "effects": false,
+        "twoWay": true,
+        "public": false
+      },
+      "end": {
+        "description": "Ends the process with this PID and start time",
+        "input": {
+          "type": "object",
+          "required": ["pid", "started", "force"],
+          "properties": {
+            "pid": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+            "started": { "type": "integer", "minimum": 1 },
+            "force": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        },
+        "output": { "type": "object", "additionalProperties": false },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "service": {
+        "description": "Starts, stops or restarts a service",
+        "input": {
+          "type": "object",
+          "required": ["name", "scope", "action"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "scope": { "enum": ["system", "user", "gui"] },
+            "action": { "enum": ["start", "stop", "restart"] }
+          },
+          "additionalProperties": false
+        },
+        "output": { "type": "object", "additionalProperties": false },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      }
+    }
+  }
+}

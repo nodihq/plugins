@@ -1,0 +1,7 @@
+*.zip
+/bin/
+.DS_Store
+node_modules/
+*/native/
+go.work
+go.work.sum

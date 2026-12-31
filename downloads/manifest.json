@@ -1,0 +1,81 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "nodihq.downloads",
+  "name": "Downloads",
+  "version": "1.1.3",
+  "author": "Nodi HQ",
+  "category": "utilities",
+  "description": "Download links and torrents on your devices, even when the control panel is closed.",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "ui/index.html",
+      "size": { "width": 660, "height": 500 },
+      "minSize": { "width": 360, "height": 320 },
+      "multiple": true,
+      "close": "minimize",
+      "dropped": true,
+      "opens": ["torrent"],
+      "ports": {}
+    }
+  },
+  "permissions": {
+    "devices": true,
+    "internet": true,
+    "systemAccess": "login",
+    "capabilities": [
+      { "name": "system.files", "version": 1, "operations": ["roots", "list", "read"] }
+    ]
+  },
+  "backend": {
+    "type": "native",
+    "needs": "",
+    "main": {
+      "linux/amd64": ["native/linux-amd64/downloads"],
+      "linux/arm64": ["native/linux-arm64/downloads"],
+      "darwin/amd64": ["native/darwin-amd64/downloads"],
+      "darwin/arm64": ["native/darwin-arm64/downloads"],
+      "windows/amd64": ["native/windows-amd64/downloads.exe"]
+    },
+    "alwaysRunning": true,
+    "events": ["start"],
+    "operations": {
+      "snapshot": {
+        "description": "Read the current queue, download folder and transfer settings",
+        "input": { "type": "object" }, "output": { "type": "object" },
+        "effects": false, "twoWay": false, "public": false
+      },
+      "watch": {
+        "description": "Follow downloads on this device",
+        "input": { "type": "object" }, "output": { "type": "object" },
+        "effects": false, "twoWay": true, "public": false
+      },
+      "inspect": {
+        "description": "Read a torrent file and list its contents",
+        "input": { "type": "object" }, "output": { "type": "object" },
+        "effects": false, "twoWay": true, "public": false
+      },
+      "resolve": {
+        "description": "Fetch magnet metadata from peers",
+        "input": { "type": "object" }, "output": { "type": "object" },
+        "effects": true, "twoWay": true, "public": false
+      },
+      "add": {
+        "description": "Queue selected files and links",
+        "input": { "type": "object" }, "output": { "type": "object" },
+        "effects": true, "twoWay": false, "public": false
+      },
+      "change": {
+        "description": "Pause, resume, retry or delete a download",
+        "input": { "type": "object" }, "output": { "type": "object" },
+        "effects": true, "twoWay": false, "public": false
+      },
+      "settings": {
+        "description": "Set transfer limits on this device",
+        "input": { "type": "object" }, "output": { "type": "object" },
+        "effects": true, "twoWay": false, "public": false
+      }
+    }
+  }
+}
