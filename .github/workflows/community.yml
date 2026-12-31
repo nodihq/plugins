@@ -1,0 +1,28 @@
+name: Update community plugins
+
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build community.json
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -m scripts.community
+      - name: Commit changes
+        run: |
+          git add -- community.json
+          if git diff --cached --quiet -- community.json; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: update community plugins' -- community.json
+          git push

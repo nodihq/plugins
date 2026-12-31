@@ -51,6 +51,19 @@ against `index.json`. Rename the file and attach it unchanged to the new release
 at the original commit. Keep the old releases for Nodi 0.1.2. Publish the updated
 index after all the new releases are available.
 
+## Community plugins
+
+Every 30 minutes, GitHub Actions runs `python3 -m scripts.community` to find
+public repositories with the `nodi-plugin` topic. It updates [community.json](community.json)
+only when the catalog changes. Community plugins are unreviewed.
+
+Put `manifest.json` in the repository root or a first-level directory. Start
+the plugin ID with your GitHub account name in lowercase and a dot. For each
+plugin, the catalog uses the highest published version with a release tag
+`<id>-v<version>` and a matching `<id>-<version>.zip` asset. It skips drafts
+and prereleases. Commit the manifest, icon, README and screenshots before
+tagging the release. The catalog reads them at that tag.
+
 ## License
 
 The plugins are under the [MIT License](LICENSE). Third-party code keeps its own license, see the `licenses` directory of each plugin.
