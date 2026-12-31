@@ -27,7 +27,13 @@ def read_index(*, required=False):
         raise SystemExit("cannot read index.json. Check the list of plugins.") from error
 
 
-def catalog_fields(manifest, directory):
+def local_fields(manifest, directory):
+    paths = [directory / "README.md", *(directory / ".screenshots").glob("*")]
+    files = {path.relative_to(directory).as_posix() for path in paths if path.is_file()}
+    return catalog_fields(manifest, REPOSITORY, directory.name, files)
+
+
+def catalog_fields(manifest, repository, folder, files):
     # Keep the names and order in sync with pluginPermissions and pluginUses in nodi.
     requested = manifest["permissions"]
     permissions = []
@@ -48,17 +54,17 @@ def catalog_fields(manifest, directory):
     native = backend.get("type") == "native"
     commands = backend["main"] if native else {}
     screenshots = sorted(
-        path.relative_to(directory).as_posix()
-        for path in (directory / ".screenshots").glob("*")
-        if path.suffix.lower() in (".png", ".jpg", ".webp") and path.is_file()
+        path for path in files
+        if path.rpartition("/")[0] == ".screenshots"
+        and Path(path).suffix.lower() in (".png", ".jpg", ".webp")
     )
     return {
         "author": manifest.get("author") or "Unknown",
         "category": manifest.get("category") or "other",
-        "repository": REPOSITORY,
-        "folder": directory.name,
+        "repository": repository,
+        "folder": folder,
         "icon": manifest["icon"],
-        "readme": (directory / "README.md").is_file(),
+        "readme": "README.md" in files,
         "screenshots": screenshots,
         "native": native,
         "permissions": permissions,
@@ -87,15 +93,17 @@ def pack(nodi, directory, archive):
     if manifest["id"] != f"nodihq.{directory.name}":
         raise SystemExit(f"the plugin ID in {directory} must be nodihq.{directory.name}.")
 
-    entry = {key: manifest[key] for key in ("id", "name", "version", "description")}
-    entry["size"] = archive.stat().st_size
     digest = hashlib.sha256()
     with archive.open("rb") as source:
         while block := source.read(1024 * 1024):
             digest.update(block)
-    entry["hash"] = digest.hexdigest()
-    entry.update(catalog_fields(manifest, directory))
-    return entry
+    return catalog_entry(manifest, archive.stat().st_size, digest.hexdigest(),
+                         local_fields(manifest, directory))
+
+
+def catalog_entry(manifest, size, digest, fields):
+    entry = {key: manifest[key] for key in ("id", "name", "version", "description")}
+    return {**entry, "size": size, "hash": digest, **fields}
 
 
 def write_index(plugins, releases=()):
@@ -119,7 +127,7 @@ def refresh_index(plugins):
             manifest = json.loads(source.read_bytes())
             if manifest["id"] != plugin_id or manifest["version"] != entry["version"]:
                 raise SystemExit(f"{source} must match {plugin_id} {entry['version']} in index.json.")
-            entry.update(catalog_fields(manifest, directory))
+            entry.update(local_fields(manifest, directory))
         except (ValueError, KeyError, TypeError) as error:
             raise SystemExit(f"cannot read {source}. Check the plugin manifest.") from error
         releases.append((f"{name}-{entry['version']}.zip", *release_names(entry)))
