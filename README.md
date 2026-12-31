@@ -2,7 +2,14 @@
 
 The official plugins for Nodi. Each plugin has its own directory, manifest, version and README.
 
-Follow the build instructions in the plugin's README, then pack and install it locally.
+Install them in **Nodi Control Panel** under **Plugins**, or by ID.
+
+```sh
+nodi plugin install nodihq.tasks
+```
+
+To build one yourself, follow the build instructions in the plugin's README, then pack and install it
+locally.
 
 ```sh
 nodi plugin pack tasks -o tasks.zip
