@@ -56,7 +56,7 @@ def catalog_fields(manifest, directory):
         "author": manifest.get("author") or "Unknown",
         "category": manifest.get("category") or "other",
         "repository": REPOSITORY,
-        "folder": "" if directory.resolve() == ROOT else directory.name,
+        "folder": directory.name,
         "icon": manifest["icon"],
         "readme": (directory / "README.md").is_file(),
         "screenshots": screenshots,
@@ -84,10 +84,7 @@ def pack(nodi, directory, archive):
         raise SystemExit(f"cannot find {nodi}. Give the path to nodi with --nodi PATH.")
     with zipfile.ZipFile(archive) as package:
         manifest = json.loads(package.read("manifest.json"))
-    if directory.resolve() == ROOT:
-        if not manifest["id"].startswith("nodihq."):
-            raise SystemExit("the plugin ID must start with nodihq.")
-    elif manifest["id"] != f"nodihq.{directory.name}":
+    if manifest["id"] != f"nodihq.{directory.name}":
         raise SystemExit(f"the plugin ID in {directory} must be nodihq.{directory.name}.")
 
     entry = {key: manifest[key] for key in ("id", "name", "version", "description")}
@@ -116,7 +113,7 @@ def refresh_index(plugins):
     for plugin_id in sorted(plugins):
         entry = plugins[plugin_id]
         name = plugin_id.removeprefix("nodihq.")
-        directory = ROOT / entry.get("folder", name)
+        directory = ROOT / name
         source = directory / "manifest.json"
         try:
             manifest = json.loads(source.read_bytes())
@@ -156,9 +153,9 @@ def main():
     with tempfile.TemporaryDirectory(dir=args.output) as staging:
         for directory in args.directories:
             name = directory.name
-            if directory.resolve() != ROOT and (not name or "." in name):
+            if not name or "." in name:
                 raise SystemExit(f"{directory} is not a valid plugin directory name.")
-            archive = Path(staging) / f"{name or 'root'}.zip"
+            archive = Path(staging) / f"{name}.zip"
             entry = pack(args.nodi, directory, archive)
             plugins[entry["id"]] = entry
             tag, filename = release_names(entry)
