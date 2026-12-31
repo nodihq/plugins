@@ -24,16 +24,32 @@ You can also install it in **Nodi Control Panel** under **Plugins** → **Instal
    The ID must be `nodihq.` followed by the directory name. Native plugins need the
    programs for every system listed in the manifest. The build writes them to
    `native/`, which Git ignores.
+   Put optional screenshots in the plugin's `.screenshots/` directory. Nodi shows
+   PNG, JPG and WebP files in filename order. The ZIP excludes this directory.
 2. From the repository root, run `python3 scripts/release.py tasks`. You can give
    several plugin directories. The script runs `nodi plugin pack`, updates only
    those plugins in `index.json` and prints each tag and ZIP file. Use `--nodi PATH`
    to select a different executable or `--output DIR` to write the ZIP files
-   outside `bin/`.
-3. Create a GitHub Release in `nodihq/plugins` for each printed tag and attach
-   the matching ZIP file. For example, Tasks 1.0.2 uses `tasks-v1.0.2` and
-   `bin/tasks-1.0.2.zip`. The script only creates local files.
+   outside `bin/`. The script only creates local files.
+3. Commit the plugin files, including its icon, README and screenshots. Nodi
+   reads these from the release tag. Create a GitHub Release in `nodihq/plugins`
+   at that commit for each printed tag and attach the matching ZIP file.
+   Tags use `<id>-v<version>` and files use `<id>-<version>.zip`. For example,
+   Tasks 1.0.2 uses `nodihq.tasks-v1.0.2` and `bin/nodihq.tasks-1.0.2.zip`.
 4. Once all the releases are published, commit `index.json` and push it to
    `main` so Nodi can find the packages.
+
+### Republish existing packages under their full IDs
+
+Run `python3 scripts/release.py --refresh-index` to fill in the catalog details
+for existing entries without rebuilding any packages. If a manifest ID or
+version differs from the index, the script stops before writing any changes.
+Each output line lists the old ZIP filename, the new tag and the new ZIP filename.
+
+Download each original ZIP from its release and check its size and SHA-256
+against `index.json`. Rename the file and attach it unchanged to the new release
+at the original commit. Keep the old releases for Nodi 0.1.2. Publish the updated
+index after all the new releases are available.
 
 ## License
 
