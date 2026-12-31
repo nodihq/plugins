@@ -100,11 +100,13 @@ function row(item, node = element('ui-list-item')) {
   node.title = item.name;
   const label = element('span', item.name, 'truncate');
   const source = element('span', item.origin + ' · ' + item.method.toUpperCase(), 'subtitle truncate');
+  source.slot = 'subtitle';
   if (item.alertError) {
     source.prepend(element('span', 'Alert failed · ', 'bad'));
     source.title = item.alertError;
   }
   const values = element('span', null, 'values');
+  values.slot = 'end';
   const state = element('ui-status');
   status(state, item.state);
   values.append(state, element('span', latency(item)), element('span', ratio(item)));
