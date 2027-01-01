@@ -74,7 +74,8 @@ func fileError(err error) error {
 	return errors.New("Could not access this recording.")
 }
 func localName(s string) bool {
-	return filepath.IsLocal(s) && utf8.ValidString(s) && !strings.ContainsAny(s, "/\\:\x00")
+	return filepath.IsLocal(s) && utf8.ValidString(s) && !strings.ContainsAny(s, "/\x00") &&
+		(filepath.Separator == '/' || !strings.ContainsAny(s, `\:`))
 }
 func validName(s string) bool {
 	ext := strings.ToLower(filepath.Ext(s))

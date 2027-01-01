@@ -45,5 +45,6 @@ export function report(error, retry) {
     actions: retry ? [{ label: 'Try again', run: () => { handle.close(); retry(); } }] : []
   });
 }
-export const join = (folder, name) => folder.replace(/[\\/]$/, '') + (folder.startsWith('/') ? '/' : '\\') + name;
+export const join = (folder, name) => folder.startsWith('/')
+  ? folder.replace(/\/$/, '') + '/' + name : folder.replace(/[\\/]$/, '') + '\\' + name;
 export const deviceName = d => d.self ? 'This device' : d.name;
