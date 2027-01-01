@@ -42,7 +42,7 @@ function explain(error, operation) {
 
 function availableActions(row) {
   if (view === 'processes') {
-    const disabled = !(row?.pid > 0 && row?.started > 0 && row?.name);
+    const disabled = !(row?.pid > 0 && row?.started > 0);
     return { end: disabled, force: disabled };
   }
   const changing = ['Starting', 'Stopping', 'Pausing', 'Resuming'].includes(row?.state);
@@ -181,7 +181,7 @@ async function perform(id, row, target) {
     const text = id === 'end' && error.code === ErrorCode.INVALID_INPUT
       ? 'This process has no windows. Only Force end is available.' : explain(error, operation);
     const notice = nodi.notices.show({
-      kind: 'error', text, detail: target.name + ' · ' + row.name,
+      kind: 'error', text, detail: target.name + ' · ' + (row.name || 'PID ' + row.pid),
       actions: retryable ? [{ label: 'Try again', run: () => {
         notice.close();
         if (current?.id === target.id && table.selected?.id === row.id) act(id, row);
@@ -201,7 +201,7 @@ function act(id, row = table.selected) {
     perform(id, row, target);
     return;
   }
-  const item = view === 'processes' ? row.name + ' (PID ' + row.pid + ')'
+  const item = view === 'processes' ? (row.name ? row.name + ' (PID ' + row.pid + ')' : 'PID ' + row.pid)
     : row.name + (platform === 'windows' ? '' : row.scope === 'system' ? ' (System)' : ' (User)');
   const label = labels[id];
   const notice = nodi.notices.show({
