@@ -68,7 +68,7 @@ export function explain(error, fallback = 'Couldn’t load photos.') {
     case ErrorCode.TIMEOUT:
     case ErrorCode.UNAVAILABLE: return 'Can’t reach this device.';
     case ErrorCode.NOT_FOUND: return 'File or folder not found.';
-    case ErrorCode.INVALID_INPUT: return 'Choose a folder that isn’t hidden or a link.';
+    case ErrorCode.INVALID_INPUT: return 'Choose a folder that isn’t a link.';
     case ErrorCode.TOO_LARGE: return 'This window has reached its limit. Reopen Photos.';
     default: return fallback;
   }

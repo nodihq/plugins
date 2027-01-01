@@ -20,7 +20,7 @@ Use **Download** in the viewer to save the original photo or video. Click the cu
 
 ## Scanning and storage
 
-Opening Photos or choosing **Scan now** checks the configured folders on each available device. The timeline updates after each folder. Scanning skips links and folders whose names start with a dot. It runs at reduced priority with at most two image jobs at once. An unchanged file keeps its previous result unless a thumbnail needs rebuilding.
+Opening Photos or choosing **Scan now** checks the configured folders on each available device. The timeline updates after each folder. Scanning skips links and subfolders whose names start with a dot. To include such a folder, add it yourself. It runs at reduced priority with at most two image jobs at once. An unchanged file keeps its previous result unless a thumbnail needs rebuilding.
 
 On Windows, scanning OneDrive and other cloud files may cause the sync provider to download them. If the panel can’t open a cloud photo, Photos can show a JPEG preview from the device. Cloud videos still require the panel to read the original.
 

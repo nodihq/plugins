@@ -120,7 +120,7 @@ export function settings(devices, startDevice, changed) {
         const page = await files(device.id, 'list', input, signal);
         if (signal.aborted) return;
         for (const row of page.entries) {
-          if (row.kind !== 'dir' || typeof row.name !== 'string' || row.name.startsWith('.')) continue;
+          if (row.kind !== 'dir' || typeof row.name !== 'string') continue;
           const full = folder + (folder.endsWith(sep) ? '' : sep) + row.name;
           children.push(entry(id + '/' + children.length, row.name, full));
         }

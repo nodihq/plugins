@@ -257,7 +257,7 @@ func (l *library) configure(ctx context.Context, op string, r request) (json.Raw
 			return nil, err
 		}
 		rel, _ := filepath.Rel(l.cache, r.Path)
-		if strings.HasPrefix(filepath.Base(r.Path), ".") || filepath.IsLocal(rel) {
+		if filepath.IsLocal(rel) {
 			return nil, failure(nodi.CodeInvalidInput)
 		}
 	}
