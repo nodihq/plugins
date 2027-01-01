@@ -22,8 +22,6 @@ import (
 	"github.com/jackc/pgx/v5/pgconn/ctxwatch"
 	"github.com/jackc/pgx/v5/stdlib"
 	ora "github.com/sijms/go-ora/v2"
-	"modernc.org/sqlite"
-	sqlite3 "modernc.org/sqlite/lib"
 )
 
 type profile struct {
@@ -72,7 +70,7 @@ func (p profile) validate() error {
 	return nil
 }
 
-func (p profile) open(read, immutable bool) (*sql.DB, error) {
+func (p profile) open(read bool) (*sql.DB, error) {
 	if err := p.validate(); err != nil {
 		return nil, err
 	}
@@ -91,9 +89,6 @@ func (p profile) open(read, immutable bool) (*sql.DB, error) {
 		if read {
 			q.Set("mode", "ro")
 			q.Add("_pragma", "query_only(ON)")
-		}
-		if immutable {
-			q.Set("immutable", "1")
 		}
 		uri := url.URL{Scheme: "file", Path: path, RawQuery: q.Encode()}
 		return sql.Open("sqlite", uri.String())
@@ -165,9 +160,8 @@ func (p profile) connect(ctx context.Context, read bool) (*connection, error) {
 	ctx, cancel := context.WithTimeout(ctx, 24*time.Second)
 	defer cancel()
 	var err error
-	immutable := false
 	for attempt := 0; attempt < 2; attempt++ {
-		db, e := p.open(read, immutable)
+		db, e := p.open(read)
 		if e != nil {
 			return nil, connectionProblem(e)
 		}
@@ -205,20 +199,7 @@ func (p profile) connect(ctx context.Context, read bool) (*connection, error) {
 		if ctx.Err() != nil {
 			break
 		}
-		if p.Kind == "sqlite" {
-			// Immutable mode ignores the WAL. Only fall back when SQLite cannot
-			// open a read-only file or its sidecars, never on lock or data errors.
-			var failure *sqlite.Error
-			if read && p.Direct && !immutable && errors.As(e, &failure) {
-				switch failure.Code() & 0xff {
-				case sqlite3.SQLITE_CANTOPEN, sqlite3.SQLITE_READONLY:
-					immutable = true
-					continue
-				}
-			}
-			break
-		}
-		if err != cannotConnect {
+		if p.Kind == "sqlite" || err != cannotConnect {
 			break
 		}
 	}
@@ -236,7 +217,7 @@ func (p profile) watchMySQL(ctx context.Context, conn *connection) func() {
 		defer close(finished)
 		timeout, cancel := context.WithTimeout(context.Background(), 4*time.Second)
 		defer cancel()
-		other, err := p.open(false, false)
+		other, err := p.open(false)
 		if err != nil {
 			return
 		}

@@ -394,8 +394,8 @@ function openFiles(autoOpen) {
   if (!Array.isArray(files)) return;
   for (const f of files) {
     if (!f || typeof f.device !== 'string' || typeof f.path !== 'string' || !devices.has(f.device)) continue;
-    if (!/^(?:\/(?![\\/])|[a-z]:[\\/])/i.test(f.path) || f.path.includes('\0') ||
-        f.path.split(/[\\/]/).some(part => ['.', '..', '??'].includes(part))) continue;
+    if (!/^(?:\/(?![\\/]|\?\?[\\/])|[a-z]:[\\/])/i.test(f.path) || f.path.includes('\0') ||
+        f.path.split(/[\\/]/).some(part => part === '.' || part === '..')) continue;
     const ref = { device: f.device, file: f.path, name: f.path.split(/[\\/]/).pop(), kind: 'sqlite' };
     pendingFiles.set(ref, autoOpen);
     roots.set(rootId(ref), ref);

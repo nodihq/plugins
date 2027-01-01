@@ -19,7 +19,7 @@ Use the PostgreSQL driver for CockroachDB and the MySQL driver for TiDB. For Ora
 
 Each connection and its credentials stay in Nodi’s local store on the device you chose. The backend omits passwords from connections sent to the window. Leave the password blank when editing to keep it. Enter it again if you change the server, port or driver.
 
-You can open a .db, .sqlite or .sqlite3 file directly from Files. Databases opens it read-only and includes changes from the write-ahead log. If SQLite cannot open the database or its sidecar files in read-only mode, Databases tries an immutable snapshot of the main file. This fallback may omit recent changes. Choose **Save as connection** to reuse the file on the same device for SQL and editing.
+You can open a .db, .sqlite or .sqlite3 file directly from Files. Databases opens it read-only and includes changes from the write-ahead log. Choose **Save as connection** to reuse the file on the same device for SQL and editing.
 
 ## Browse and edit
 
