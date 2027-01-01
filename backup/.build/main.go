@@ -169,8 +169,11 @@ func (s selection) validate(t task) error {
 	if _, _, err := s.To.parts(); err != nil {
 		return err
 	}
-	if overlaps(s.To, t.From) || overlaps(s.To, t.To) {
-		return errors.New("Choose a restore folder separate from the source and backup.")
+	if overlaps(s.To, t.To) {
+		return errors.New("Choose a restore folder separate from the backup.")
+	}
+	if s.Replace && overlaps(s.To, t.From) {
+		return errors.New("Choose Keep both to restore into the source folder.")
 	}
 	for _, rel := range s.Paths {
 		for _, part := range strings.Split(rel, "/") {

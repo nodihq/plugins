@@ -28,7 +28,7 @@ Avoid changing the destination or its parent directories while a job is running.
 
 ## Restore
 
-Select **Restore**, choose current files or an earlier time, then select files or folders. Each selected item copies directly into the chosen folder. Pick a folder separate from the source and backup, on a device with system access allowed. **Keep both** adds a number to a conflicting name. **Replace files and merge folders** replaces conflicting files and leaves unrelated files in place.
+Select **Restore**, choose current files or an earlier time, then select files or folders. Each selected item copies directly into the chosen folder. Pick a folder separate from the backup, on a device with system access allowed. **Keep both** adds a number to a conflicting name and can also restore into the source folder. Later backups include those copies. **Replace files and merge folders** replaces conflicting files and leaves unrelated files in place.
 
 ## Build
 
