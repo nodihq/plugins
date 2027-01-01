@@ -98,7 +98,7 @@ function remove(entry) {
   library.save(entry.key, undefined);
   sync();
   const notice = nodi.notices.show({
-    kind: 'done', text: 'Command deleted.',
+    kind: 'done', text: 'Removed ' + entry.item.name + ' from the list.',
     actions: [{ label: 'Undo', run() {
       notice.close();
       if (!library.items.has(entry.key)) showSaved(entry.key, entry.item);

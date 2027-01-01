@@ -4,7 +4,7 @@ Save a shell command once, then run it on one or more devices and watch each dev
 
 Use **New command** to save a name, a group, one or more lines of shell text and an optional description. Search matches all four fields. Use **Edit** to change a command or the menu to duplicate or delete it.
 
-Select online devices and review the full command and the device names beside **Run**. Commands and their last device selections sync across the network, so another device can change them. Nothing runs until you press **Run**.
+Select devices and review the full command and the device names beside **Run**. Offline devices are skipped. You can clear a selected device while it is offline. Commands and their last device selections sync across the network, so another device can change them. Nothing runs until you press **Run**.
 
 ## Parameters
 

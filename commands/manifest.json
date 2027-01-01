@@ -6,7 +6,7 @@
   "author": "Nodi HQ",
   "category": "developer-tools",
   "description": "Save shell commands and run them on one or more devices.",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "icon": "icon.svg",
   "windows": {
     "main": {

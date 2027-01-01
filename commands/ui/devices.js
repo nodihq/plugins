@@ -98,9 +98,9 @@ export function createDevices(nodi, choose, refresh) {
     const targets = [];
     for (const device of devices.values()) {
       const { id, online, box, state, retry } = device;
-      box.disabled = locked || !online;
-      box.checked = selected.has(id) && online;
-      if (box.checked) {
+      box.checked = selected.has(id);
+      box.disabled = locked || (!online && !box.checked);
+      if (box.checked && online) {
         targets.push(device);
         if (!device.error) void identify(device);
       }
