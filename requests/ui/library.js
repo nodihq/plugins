@@ -166,11 +166,15 @@ export function editEnvironment(current, device, present, refresh) {
 async function remove(type, id, device) {
   const key = type + '.' + id;
   const item = tables[type].get(id);
-  if (item?.auth?.local || item?.headers?.some(h => h.local) || item?.vars?.some(v => v.secret)) {
-    await call(device, 'store', {scope: key, keep: [], set: {}});
-  }
   await nodi.data.remove(key);
   tables[type].delete(id);
+  if (item?.auth?.local || item?.headers?.some(h => h.local) || item?.vars?.some(v => v.secret)) {
+    try {
+      await call(device, 'store', {scope: key, keep: [], set: {}});
+    } catch {
+      notice('Deleted, but its saved secrets could not be removed from this device.', 'error');
+    }
+  }
 }
 
 const tree = $('tree');
