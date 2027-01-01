@@ -87,11 +87,7 @@
       <ui-field label="Name"><ui-input id="name" required autofocus maxlength="160"></ui-input></ui-field>
       <div class="pair">
         <ui-field label="Check from"><ui-select id="device" required></ui-select></ui-field>
-        <ui-field label="Every"><ui-select id="minutes">
-          <option value="1">1 minute</option><option value="5">5 minutes</option>
-          <option value="15">15 minutes</option><option value="30">30 minutes</option>
-          <option value="60">1 hour</option>
-        </ui-select></ui-field>
+        <ui-field label="Interval (minutes)"><ui-input id="minutes" type="number" min="1" step="1" required></ui-input></ui-field>
       </div>
       <ui-segmented id="method" aria-label="Method" value="http">
         <option value="http">HTTP(S)</option><option value="tcp">TCP</option>

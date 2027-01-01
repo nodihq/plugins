@@ -97,6 +97,7 @@ export function editor({ devices, call, channels, describe, saved }) {
       channel: channel.value === ':off' ? '' : channel.value,
     };
     if (!data.name) return fail('Enter a name.');
+    if (!Number.isSafeInteger(data.minutes) || data.minutes < 1) return fail('Enter the interval as a whole number of minutes.');
     if (data.method === 'http') {
       if (!/^https?:\/\//i.test(data.address) || !URL.canParse(data.address)) return fail('Enter an HTTP or HTTPS URL.');
       data.codes = el('codes').value.trim() || '200-399';

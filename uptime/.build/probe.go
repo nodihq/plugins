@@ -14,7 +14,6 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
-	"slices"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -35,13 +34,16 @@ type settings struct {
 	Mute     bool   `json:"mute"`
 }
 
+// maxTime is the last second of the year 9999. Timers cannot be set after it.
+const maxTime = 253402300799
+
 var channelID = regexp.MustCompile("^[a-z0-9-]{1,64}$")
 
 func (s *settings) valid() bool {
 	s.Name = strings.TrimSpace(s.Name)
 	s.Address = strings.TrimSpace(s.Address)
 	if s.Name == "" || utf8.RuneCountInString(s.Name) > 160 || strings.IndexFunc(s.Name, unicode.IsControl) >= 0 ||
-		!slices.Contains([]int{1, 5, 15, 30, 60}, s.Minutes) || (s.Channel != "" && !channelID.MatchString(s.Channel)) {
+		s.Minutes < 1 || int64(s.Minutes) > (maxTime-time.Now().Unix())/60 || (s.Channel != "" && !channelID.MatchString(s.Channel)) {
 		return false
 	}
 	switch s.Method {
