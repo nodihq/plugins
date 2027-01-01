@@ -108,6 +108,10 @@ func stat(ctx context.Context, req request) (*version, error) {
 	return &out.Info.version, nil
 }
 
+func same(a, b *version) bool {
+	return a == b || a != nil && b != nil && *a == *b
+}
+
 // A single user gesture opens this call. The window waits for permission to
 // send bytes, so a conflict never opens a destination or stalls an upload.
 func write(ctx context.Context, req request, call nodi.Invocation) error {
@@ -116,7 +120,7 @@ func write(ctx context.Context, req request, call nodi.Invocation) error {
 		return err
 	}
 	reply := json.NewEncoder(call.Write)
-	if (current == nil) != (req.Expected == nil) || (current != nil && *current != *req.Expected) {
+	if !same(current, req.Expected) {
 		return reply.Encode(map[string]any{"conflict": current})
 	}
 	if err := reply.Encode(map[string]bool{"ready": true}); err != nil {
@@ -134,6 +138,14 @@ func write(ctx context.Context, req request, call nodi.Invocation) error {
 	}
 	if n != req.Length {
 		return errors.New("incomplete upload")
+	}
+	// The file may have changed during a long upload.
+	latest, err := stat(ctx, req)
+	if err != nil {
+		return err
+	}
+	if !same(latest, current) {
+		return reply.Encode(map[string]any{"conflict": latest})
 	}
 	// Only Close commits. Canceling a partial stream leaves the file intact.
 	if err := dst.Close(); err != nil {
