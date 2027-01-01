@@ -16,7 +16,7 @@ Daily and weekly schedules use the time zone where you created the schedule. Ope
 
 Drag the handle on a step or press Alt and the up or down arrow to reorder it. Commands use sh on Linux and macOS and PowerShell on Windows. Copying a folder includes the folder itself. Existing files are skipped unless you choose **Replace**. Links and special files are skipped.
 
-Only notification titles and messages accept placeholders. Use `{{shortcut}}` for the name, `{{output}}` for the last 2,000 characters of the previous step’s output and `{{error}}` for the failure reason.
+Placeholders work in notification titles and messages. Commands and paths keep the same text as typed. Use `{{shortcut}}` for the name, `{{output}}` for the last 2,000 characters of the previous step’s output and `{{error}}` for the failure reason.
 
 After substitution, Nodi uses the shortcut name for a blank title and combines the title and message on one line as **Title — Message**. It shortens lines over 200 characters with an ellipsis. Nodi notices under **When it fails** appear as errors.
 

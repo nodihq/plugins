@@ -10,7 +10,6 @@ export const duration = item => item.amount * units[item.unit];
 export const calendar = trigger => ['daily', 'weekly'].includes(trigger.type);
 export const byDevice = trigger => ['online', 'offline'].includes(trigger.type);
 const filled = value => typeof value === 'string' && !!value.trim() && !value.includes('\0');
-const template = /\{\{(output|error|shortcut)\}\}/;
 
 export function validate(config, host) {
   if (!filled(config?.name)) return 'Enter a shortcut name.';
@@ -36,11 +35,9 @@ export function validate(config, host) {
       if (typeof s?.type !== 'string' || !Object.hasOwn(steps, s.type)) return 'Choose an action.';
       if (s.type === 'command') {
         if (!filled(s.device) || !filled(s.command)) return 'Choose a device and enter a command.';
-        if (template.test(s.command)) return 'Placeholders only work in notifications.';
       } else if (s.type === 'copy') {
         for (const side of [s.from, s.to]) {
           if (!filled(side?.device) || !filled(side.path)) return 'Choose a source and destination.';
-          if (template.test(side.path)) return 'Placeholders only work in notifications.';
         }
         if (typeof s.replace !== 'boolean') return 'Choose how to handle existing files.';
       } else if (s.type === 'notify') {
