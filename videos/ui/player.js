@@ -27,7 +27,7 @@ export function createPlayer(nodi, history, { onFolder, onOpen }) {
   let current;
   let folder;
   let index = -1;
-  let idleTimer, restartTimer, clickTimer;
+  let idleTimer, clickTimer;
   let dragging = false;
   let keyboard = false;
 
@@ -64,7 +64,6 @@ export function createPlayer(nodi, history, { onFolder, onOpen }) {
     current = null;
     clearTimeout(clickTimer);
     clearTimeout(idleTimer);
-    clearTimeout(restartTimer);
     restart.hidden = true;
     dragging = false;
     keyboard = false;
@@ -170,7 +169,6 @@ export function createPlayer(nodi, history, { onFolder, onOpen }) {
       video.currentTime = record.position;
       current.last = record.position;
       restart.hidden = false;
-      restartTimer = setTimeout(() => { restart.hidden = true; }, 10000);
     }
   }
 

@@ -6,7 +6,7 @@
   "author": "Nodi HQ",
   "category": "media",
   "description": "Play videos from any device with subtitles and pick up where you left off.",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "icon": "icon.svg",
   "windows": {
     "main": {

@@ -9,9 +9,9 @@ const subtitle = /^.+\.(srt|vtt)$/is;
 const order = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
 export function validPath(path) {
-  return typeof path === 'string' && /^(\/|[a-z]:\\)/i.test(path) &&
+  return typeof path === 'string' && /^(\/(?!\?\?[\\/])|[a-z]:\\)/i.test(path) &&
     !/^[\\/]{2}/.test(path) && !path.includes('\0') &&
-    !path.split(/[\\/]/).some(part => ['.', '..', '??'].includes(part));
+    !path.split(/[\\/]/).some(part => part === '.' || part === '..');
 }
 
 function separator(path) {

@@ -39,4 +39,4 @@ Videos needs the device list and an admin login. Enable system access on the dev
 
 ## Build
 
-No build step or third-party dependencies are needed. From the repository root, run `nodi plugin pack videos -o nodihq-videos.zip` with a version of Nodi that supports `opens`.
+No build step or third-party dependencies are needed. From the repository root, run `nodi plugin pack videos -o nodihq-videos.zip`.
