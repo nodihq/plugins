@@ -20,7 +20,7 @@ Tasks needs no permissions. Each list and task has its own key in `nodi.data`. A
 
 Moving an item changes only its record. Edits from other devices appear as they arrive. Fields you’re editing keep your input.
 
-Tasks allows 4,000 live keys and 4 MiB in total, with up to 256 KiB per item. Clear finished tasks from **Completed** to free space. Deleted keys count toward a separate limit of 8,000 records for 90 days. The window can count only the deletions it has seen.
+Tasks allows 4,000 live keys and 4 MiB in total, with up to 256 KiB per item. Clear finished tasks from **Completed** to free space. Deleted keys count toward a separate limit of 8,000 records for 90 days.
 
 ## Build
 

@@ -6,7 +6,7 @@
   "author": "Nodi HQ",
   "category": "productivity",
   "description": "Organize tasks in lists, see what’s due today and get reminders across your devices.",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "icon": "icon.svg",
   "windows": {
     "main": {

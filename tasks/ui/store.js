@@ -6,7 +6,6 @@ const bytes = value => encoder.encode(JSON.stringify(value)).length;
 const maxBytes = 4 * 1024 * 1024;
 const maxItemBytes = 256 * 1024;
 const maxKeys = 4000;
-const retention = 90 * 24 * 60 * 60 * 1000;
 const storageFull = 'Storage is full. Clear completed tasks or shorten notes.';
 
 export function failureMessage(code) {
@@ -26,8 +25,6 @@ export function failureMessage(code) {
 export function createStore(data, onChange) {
   const records = new Map();
   const sizes = new Map();
-  // Nodi exposes only live keys. Remember deletions seen in this window.
-  const removed = new Map();
   const pending = new Map();
   const writing = new Set();
   const failures = new Map();
@@ -39,11 +36,9 @@ export function createStore(data, onChange) {
     total -= sizes.get(key) ?? 0;
     if (value === undefined) {
       sizes.delete(key);
-      removed.set(key, Date.now());
       records.delete(key);
       return;
     }
-    removed.delete(key);
     const size = bytes(value);
     sizes.set(key, size);
     total += size;
@@ -134,12 +129,6 @@ export function createStore(data, onChange) {
   }
 
   function warning() {
-    for (const [key, when] of removed) {
-      if (when + retention <= Date.now()) removed.delete(key);
-    }
-    if (sizes.size + removed.size >= 7200) {
-      return 'Near the 8,000-record limit. Deleted keys count for 90 days.';
-    }
     if (sizes.size >= 3600 || total >= 0.9 * maxBytes) {
       return 'Storage nearly full. Clear completed tasks to free space.';
     }
