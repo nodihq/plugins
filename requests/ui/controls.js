@@ -115,7 +115,9 @@ export function modal(heading, children, label, action) {
 }
 
 function join(folder, name) {
-  return folder + (/[\\/]$/.test(folder) ? '' : /^[a-z]:/i.test(folder) ? '\\' : '/') + name;
+  // Linux and macOS allow a backslash in a folder name.
+  const complete = folder.startsWith('/') ? folder.endsWith('/') : /[\\/]$/.test(folder);
+  return folder + (complete ? '' : /^[a-z]:/i.test(folder) ? '\\' : '/') + name;
 }
 
 // Paths always belong to the device in the picker, including Windows drives.
