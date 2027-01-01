@@ -393,8 +393,10 @@ $('state').replaceChildren(empty('Opening…'));
 await nodi.ready();
 await Promise.all([home.load(), history.load().catch(() => {})]);
 const requests = nodi.window.params?.open;
-if (Array.isArray(requests) && requests.every(item => validFile(item) && home.has(item.device))) {
-  for (const { device, path } of requests) create({ device, path });
+if (Array.isArray(requests)) {
+  for (const item of requests) {
+    if (validFile(item) && home.has(item.device)) create({ device: item.device, path: item.path });
+  }
 }
 const saved = await nodi.window.getSession().catch(() => null);
 if (saved?.dropped) {

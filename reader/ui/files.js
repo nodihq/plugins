@@ -14,8 +14,8 @@ export const same = (a, b) => a?.device === b.device && a?.path === b.path;
 export function validFile(file) {
   const { device, path } = file ?? {};
   return typeof device === 'string' && device.length > 0 && device.length <= 128 &&
-    typeof path === 'string' && /^(?:\/(?![\\/])|[a-z]:[\\/](?![\\/]))/i.test(path) &&
-    !path.includes('\0') && !path.split(/[\\/]/).some(s => ['.', '..', '??'].includes(s)) &&
+    typeof path === 'string' && /^(?:\/(?![\\/]|\?\?[\\/])|[a-z]:[\\/](?![\\/]))/i.test(path) &&
+    !path.includes('\0') && !path.split(/[\\/]/).some(s => s === '.' || s === '..') &&
     /^.+\.(pdf|epub)$/is.test(fileName(path));
 }
 
