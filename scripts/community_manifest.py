@@ -129,8 +129,9 @@ def check(manifest):
         raise ValueError("invalid ID or version")
     for key, reserved in (("name", RESERVED_NAMES), ("author", {"nodi"})):
         value = manifest.get(key, "")
-        if (not valid_text(value, 40) or key == "name" and not value or value != value.strip()
-                or "  " in value or unicodedata.normalize("NFKC", value).casefold() in reserved):
+        if (not isinstance(value, str) or not valid_text(value := value.strip(" "), 40)
+                or key == "name" and not value
+                or unicodedata.normalize("NFKC", value).casefold() in reserved):
             raise ValueError(f"invalid or reserved {key}")
     description = manifest["description"]
     if not description or not valid_text(description, 200) or description.strip() != description:

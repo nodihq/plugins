@@ -111,7 +111,7 @@ class CommunityTest(unittest.TestCase):
 
     def test_multiple_plugins_use_their_own_tag_and_regular_files(self):
         root, nested = plugin("z"), plugin("a")
-        nested.update(author="Acme", category="media")
+        nested.update(name=" Example  A ", author=" Acme  Inc ", category="media")
         nested["permissions"].update(
             systemAccess="login", localNetwork=True,
             capabilities=[{"name": "plugin.acme.z", "version": 1, "operations": ["show"]}])
@@ -135,8 +135,8 @@ class CommunityTest(unittest.TestCase):
         self.assertNotIn(deep, self.requests)
         self.assertNotIn((f"{BASE}/git/trees/main", 1), self.requests)
         self.assertEqual(a, {
-            "id": "acme.a", "version": "1.0.0", "name": "Example", "description": "Example plugin.",
-            "size": len(ZIP), "hash": HASH, "author": "Acme", "category": "media",
+            "id": "acme.a", "version": "1.0.0", "name": "Example  A", "description": "Example plugin.",
+            "size": len(ZIP), "hash": HASH, "author": "Acme  Inc", "category": "media",
             "repository": REPO, "folder": "app", "icon": "ui/icon.svg", "readme": False,
             "screenshots": [".screenshots/a.png", ".screenshots/b.jpg",
                             ".screenshots/bad.JPG", ".screenshots/z.webp"],
@@ -223,7 +223,8 @@ class CommunityTest(unittest.TestCase):
         backend = value["backend"]
         for changes in (
             {"name": "a" * 41}, {"name": "PluGins"}, {"description": "a\nb"},
-            {"description": "a\u2800"}, {"author": "Nodi"}, {"category": "unknown"},
+            {"description": "a\u2800"}, {"author": " Nodi "}, {"author": None},
+            {"name": "  "}, {"category": "unknown"},
             {"permissions": {**permissions, "devices": 1}},
             {"permissions": {**permissions, "systemAccess": "bad"}},
             {"permissions": {**permissions, "capabilities": [

@@ -59,7 +59,7 @@ def catalog_fields(manifest, repository, folder, files):
         and Path(path).suffix.lower() in (".png", ".jpg", ".webp")
     )
     return {
-        "author": manifest.get("author") or "Unknown",
+        "author": manifest.get("author", "").strip(" ") or "Unknown",
         "category": manifest.get("category") or "other",
         "repository": repository,
         "folder": folder,
@@ -103,6 +103,7 @@ def pack(nodi, directory, archive):
 
 def catalog_entry(manifest, size, digest, fields):
     entry = {key: manifest[key] for key in ("id", "name", "version", "description")}
+    entry["name"] = entry["name"].strip(" ")
     return {**entry, "size": size, "hash": digest, **fields}
 
 
