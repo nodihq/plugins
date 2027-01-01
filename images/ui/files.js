@@ -23,9 +23,9 @@ export function parent(path) {
 }
 
 function validPath(path) {
-  return typeof path === 'string' && /^(?:\/|[A-Za-z]:\\)/.test(path)
+  return typeof path === 'string' && /^(?:\/(?!\?\?[\\/])|[A-Za-z]:\\)/.test(path)
     && !/^[\\/]{2}|\0/.test(path)
-    && !path.split(/[\\/]/).some(part => part === '.' || part === '..' || part === '??');
+    && !path.split(/[\\/]/).some(part => part === '.' || part === '..');
 }
 
 // Match Files, including long numbers, leading zeroes and the final case-sensitive tie.

@@ -6,7 +6,7 @@
   "author": "Nodi HQ",
   "category": "media",
   "description": "Browse images in a folder or open a selection from Files.",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "icon": "icon.svg",
   "windows": {
     "main": {
