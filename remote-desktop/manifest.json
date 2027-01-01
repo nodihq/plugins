@@ -1,0 +1,176 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nodihq/sdk/main/schema/manifest.json",
+  "schema": 1,
+  "id": "nodihq.remote-desktop",
+  "name": "Remote Desktop",
+  "author": "Nodi HQ",
+  "category": "utilities",
+  "description": "View and control remote computers over VNC and RDP through your devices.",
+  "version": "1.0.0",
+  "icon": "icon.svg",
+  "windows": {
+    "main": {
+      "page": "ui/index.html",
+      "size": {
+        "width": 960,
+        "height": 640
+      },
+      "minSize": {
+        "width": 360,
+        "height": 280
+      },
+      "multiple": true,
+      "close": "remove",
+      "ports": {}
+    }
+  },
+  "permissions": {
+    "devices": true,
+    "internet": false,
+    "localNetwork": false,
+    "microphone": false,
+    "systemAccess": "login",
+    "capabilities": []
+  },
+  "backend": {
+    "type": "native",
+    "main": {
+      "linux/amd64": [
+        "native/linux-amd64/remote-desktop"
+      ],
+      "linux/arm64": [
+        "native/linux-arm64/remote-desktop"
+      ],
+      "darwin/amd64": [
+        "native/darwin-amd64/remote-desktop"
+      ],
+      "darwin/arm64": [
+        "native/darwin-arm64/remote-desktop"
+      ],
+      "windows/amd64": [
+        "native/windows-amd64/remote-desktop.exe"
+      ]
+    },
+    "needs": "",
+    "events": [],
+    "alwaysRunning": false,
+    "operations": {
+      "connect": {
+        "description": "Opens a raw TCP tunnel to a remote desktop server",
+        "input": {
+          "type": "object",
+          "required": [
+            "host",
+            "port"
+          ],
+          "properties": {
+            "host": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            }
+          },
+          "additionalProperties": false
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false
+        },
+        "effects": true,
+        "twoWay": true,
+        "public": false
+      },
+      "rdp-probe": {
+        "description": "Reads the identity and security method of an RDP server",
+        "input": {
+          "type": "object",
+          "required": [
+            "host",
+            "port"
+          ],
+          "properties": {
+            "host": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            }
+          },
+          "additionalProperties": false
+        },
+        "output": {
+          "type": "object",
+          "required": [
+            "fingerprint",
+            "keyType",
+            "security"
+          ],
+          "properties": {
+            "fingerprint": {
+              "type": "string"
+            },
+            "keyType": {
+              "type": "string"
+            },
+            "security": {
+              "type": "string",
+              "enum": [
+                "tls",
+                "credssp"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "effects": true,
+        "twoWay": false,
+        "public": false
+      },
+      "rdp-connect": {
+        "description": "Opens an RDP connection to a server with the given identity",
+        "input": {
+          "type": "object",
+          "required": [
+            "host",
+            "port",
+            "fingerprint"
+          ],
+          "properties": {
+            "host": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            },
+            "fingerprint": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "additionalProperties": false
+        },
+        "output": {
+          "type": "object",
+          "additionalProperties": false
+        },
+        "effects": true,
+        "twoWay": true,
+        "public": false
+      }
+    }
+  }
+}

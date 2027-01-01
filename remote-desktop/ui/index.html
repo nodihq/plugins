@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Remote Desktop</title>
+  <link rel="stylesheet" href="/sdk/app.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="/sdk/ui.js"></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <section id="home-view" class="view">
+    <ui-toolbar>
+      <h1>Connections</h1>
+      <span id="conn-count" class="muted"></span>
+      <ui-button slot="end" id="add-btn" variant="primary">
+        <ui-icon name="plus"></ui-icon>
+        <span class="btn-label">New connection</span>
+      </ui-button>
+    </ui-toolbar>
+    <div id="home-body" class="scroll">
+      <ui-empty id="empty-state">
+        No saved connections.
+        <ui-button slot="actions" id="empty-add-btn" variant="primary">New connection</ui-button>
+      </ui-empty>
+      <ui-list id="conn-list" aria-label="Saved connections" hidden></ui-list>
+    </div>
+  </section>
+
+  <section id="session-view" class="view" hidden>
+    <ui-toolbar variant="subtle" class="session-bar">
+      <ui-button icon id="back-btn" aria-label="Back to connections" title="Back to connections">
+        <ui-icon name="arrow-left"></ui-icon>
+      </ui-button>
+      <div class="session-meta">
+        <strong id="session-title" class="truncate"></strong>
+        <span id="session-subtitle" class="muted truncate"></span>
+      </div>
+      <div slot="end" class="session-actions">
+        <ui-button id="cad-btn" title="Send Ctrl+Alt+Del to the remote computer" disabled>Ctrl+Alt+Del</ui-button>
+        <ui-button id="clipboard-btn" aria-label="Clipboard" title="Clipboard" disabled>
+          <ui-icon name="clipboard"></ui-icon>
+          <span id="clipboard-dot" class="dot" hidden></span>
+        </ui-button>
+        <span id="resolution-btn">
+          <ui-button aria-hidden="true" inert>
+            <ui-icon name="monitor"></ui-icon>
+          </ui-button>
+          <ui-select id="resolution" aria-label="Resolution" title="Resolution" disabled></ui-select>
+        </span>
+        <ui-button id="fullscreen-btn" aria-label="Enter fullscreen" title="Enter fullscreen">
+          <ui-icon id="fullscreen-icon" name="maximize-2" size="14"></ui-icon>
+        </ui-button>
+        <ui-button id="disconnect-btn" aria-label="Disconnect" title="Disconnect" disabled>
+          <ui-icon name="power"></ui-icon>
+        </ui-button>
+      </div>
+    </ui-toolbar>
+
+    <div id="stage">
+      <div id="screen" aria-label="Remote desktop display"></div>
+      <div id="overlay" class="overlay" hidden>
+        <div class="overlay-card">
+          <ui-icon id="overlay-icon" name="monitor" size="28"></ui-icon>
+          <h2 id="overlay-heading"></h2>
+          <p id="overlay-message" class="muted"></p>
+          <div id="overlay-actions" class="overlay-actions"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <ui-dialog id="editor-dialog" heading="New connection">
+    <form id="editor-form" novalidate>
+      <ui-banner id="editor-error" variant="danger" hidden></ui-banner>
+      <ui-field label="Name">
+        <ui-input id="field-name" name="name" required maxlength="160" placeholder="Office workstation"></ui-input>
+      </ui-field>
+      <div class="pair">
+        <ui-field label="Protocol">
+          <ui-select id="field-protocol" name="protocol"></ui-select>
+        </ui-field>
+        <ui-field label="Device">
+          <ui-select id="field-device" name="device"></ui-select>
+        </ui-field>
+      </div>
+      <div class="pair host-row">
+        <ui-field label="Address" hint="Use localhost for that device, or a LAN address it can reach.">
+          <ui-input id="field-host" name="host" required maxlength="255" placeholder="localhost" spellcheck="false" autocomplete="off"></ui-input>
+        </ui-field>
+        <ui-field label="Port">
+          <ui-input id="field-port" name="port" type="number" min="1" max="65535" required></ui-input>
+        </ui-field>
+      </div>
+      <ui-field label="Username">
+        <ui-input id="field-username" name="username" maxlength="255" placeholder="Optional" spellcheck="false" autocomplete="off"></ui-input>
+      </ui-field>
+    </form>
+    <ui-button slot="actions" id="editor-cancel">Cancel</ui-button>
+    <ui-button slot="actions" variant="primary" type="submit" form="editor-form" id="editor-save">Save</ui-button>
+  </ui-dialog>
+
+  <ui-dialog id="delete-dialog" heading="Delete connection">
+    <p id="delete-text" class="dialog-copy"></p>
+    <ui-button slot="actions" id="delete-cancel">Cancel</ui-button>
+    <ui-button slot="actions" id="delete-confirm" variant="danger">Delete</ui-button>
+  </ui-dialog>
+
+  <ui-dialog id="creds-dialog" heading="Authentication required">
+    <form id="creds-form" novalidate>
+      <p id="creds-subtitle" class="dialog-copy muted"></p>
+      <ui-banner id="creds-error" variant="danger" hidden></ui-banner>
+      <ui-field id="creds-user-field" label="Username" hidden>
+        <ui-input id="creds-username" name="username" maxlength="255" spellcheck="false" autocomplete="off"></ui-input>
+      </ui-field>
+      <ui-field id="creds-pass-field" label="Password" hidden>
+        <ui-input id="creds-password" name="password" type="password" autocomplete="off"></ui-input>
+      </ui-field>
+      <ui-field id="creds-target-field" label="Target" hidden>
+        <ui-input id="creds-target" name="target" maxlength="255" spellcheck="false" autocomplete="off"></ui-input>
+      </ui-field>
+    </form>
+    <ui-button slot="actions" id="creds-cancel">Cancel</ui-button>
+    <ui-button slot="actions" variant="primary" type="submit" form="creds-form" id="creds-submit">Connect</ui-button>
+  </ui-dialog>
+
+  <ui-dialog id="verify-dialog" heading="Verify server identity">
+    <div class="stack">
+      <ui-banner id="verify-warning" variant="danger" hidden>
+        The server identity has changed since your last connection. This could mean the server was reinstalled or the connection is being intercepted.
+      </ui-banner>
+      <p id="verify-copy" class="dialog-copy"></p>
+      <ui-facts id="verify-facts">
+        <ui-fact label="Server" id="verify-host" mono></ui-fact>
+        <ui-fact label="Key type" id="verify-type"></ui-fact>
+        <ui-fact label="Previous fingerprint" id="verify-prev" mono hidden></ui-fact>
+        <ui-fact label="Fingerprint" id="verify-fp" mono></ui-fact>
+      </ui-facts>
+    </div>
+    <ui-button slot="actions" id="verify-cancel">Cancel</ui-button>
+    <ui-button slot="actions" id="verify-accept" variant="primary">Trust and connect</ui-button>
+  </ui-dialog>
+
+  <ui-dialog id="clipboard-dialog" heading="Clipboard">
+    <div class="stack">
+      <p class="dialog-copy muted">Paste or type text to send to the remote desktop, or copy text received from it.</p>
+      <ui-textarea id="clipboard-input" rows="6" aria-label="Clipboard text" placeholder="Paste or type text…" spellcheck="false"></ui-textarea>
+      <span id="clipboard-status" class="muted" aria-live="polite"></span>
+    </div>
+    <ui-button slot="actions" id="clipboard-copy">
+      <ui-icon name="copy"></ui-icon>
+      Copy
+    </ui-button>
+    <ui-button slot="actions" id="clipboard-close">Close</ui-button>
+    <ui-button slot="actions" id="clipboard-send" variant="primary">Send to remote</ui-button>
+  </ui-dialog>
+</body>
+</html>
