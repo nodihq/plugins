@@ -174,8 +174,7 @@ export function queryTab(tab, workspace) {
     }
   }
   async function execute() {
-    const selection = sql.value.slice(sql.selectionStart, sql.selectionEnd);
-    const text = selection.trim() ? selection : sql.value;
+    const text = sql.value.slice(sql.selectionStart, sql.selectionEnd) || sql.value;
     if (!text.trim() || run.disabled) return;
     clear();
     failed = false;
