@@ -9,6 +9,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -49,8 +50,9 @@ func describe(err error) string {
 
 func cleanName(name string) string {
 	name = path.Base(strings.ReplaceAll(name, "\\", "/"))
+	windows := runtime.GOOS == "windows"
 	name = strings.Map(func(r rune) rune {
-		if unicode.IsControl(r) || unicode.In(r, unicode.Cf) || strings.ContainsRune(`<>:"/\|?*`, r) {
+		if unicode.IsControl(r) || unicode.In(r, unicode.Cf) || r == '/' || windows && strings.ContainsRune(`<>:"|?*`, r) {
 			return -1
 		}
 		return r
@@ -59,11 +61,14 @@ func cleanName(name string) string {
 		_, n := utf8.DecodeLastRuneInString(name)
 		name = name[:len(name)-n]
 	}
-	name = strings.Trim(name, " .")
+	name = strings.TrimLeft(name, " .")
+	if windows {
+		name = strings.TrimRight(name, " .")
+	}
 	if name == "" {
 		return "Download"
 	}
-	if reserved.MatchString(name) {
+	if windows && reserved.MatchString(name) {
 		return "_" + name
 	}
 	return name

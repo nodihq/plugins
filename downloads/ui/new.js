@@ -5,9 +5,9 @@ function validSource(item, list) {
   if (typeof item?.path !== 'string' || typeof item.device !== 'string' ||
       !list.some(d => d.id === item.device)) return false;
   const path = item.path;
-  return /^(?:\/(?![\\/])|[a-z]:[\\/](?![\\/]))/i.test(path) &&
+  return /^(?:\/(?![\\/]|\?\?[\\/])|[a-z]:[\\/](?![\\/]))/i.test(path) &&
     !path.includes('\0') && /\.torrent$/i.test(path) &&
-    !path.split(/[\\/]/).some(part => ['.', '..', '??'].includes(part));
+    !path.split(/[\\/]/).some(part => part === '.' || part === '..');
 }
 
 export function createDownloads(env) {
