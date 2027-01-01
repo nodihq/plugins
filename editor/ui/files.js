@@ -13,8 +13,8 @@ export const encode = text => new TextEncoder().encode(text);
 
 export function validPath(path) {
   if (typeof path !== 'string' || !path || path.includes('\0') || !path.isWellFormed()) return false;
-  if (!/^(?:\/(?![\\/])|[a-z]:\\(?![\\/]))/i.test(path)) return false;
-  if (path.split(/[\\/]/).some(part => ['.', '..', '??'].includes(part))) return false;
+  if (!/^(?:\/(?![\\/]|\?\?[\\/])|[a-z]:\\(?![\\/]))/i.test(path)) return false;
+  if (path.split(/[\\/]/).some(part => part === '.' || part === '..')) return false;
   return encode(path).length <= 32768;
 }
 
@@ -34,7 +34,7 @@ export function parent(path) {
 }
 
 export function validName(name) {
-  return typeof name === 'string' && name && !['.', '..', '??'].includes(name) && !/[\\/\0]/.test(name);
+  return typeof name === 'string' && name && !['.', '..'].includes(name) && !/[\\/\0]/.test(name);
 }
 
 export function files(device, operation, input = {}, signal) {

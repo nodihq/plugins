@@ -84,12 +84,15 @@ func search(ctx context.Context, req request, call nodi.Invocation) error {
 		for _, item := range page.Entries {
 			var name string
 			if json.Unmarshal(item.Name, &name) != nil || name == "" || name == "." || name == ".." ||
-				name == "??" || strings.ContainsAny(name, "/\\\x00") || name == ".git" || name == "node_modules" {
+				strings.ContainsAny(name, "/\\\x00") {
 				continue
 			}
 			path := strings.TrimSuffix(dir.Path, sep) + sep + name
 			switch item.Kind {
 			case "dir":
+				if name == ".git" || name == "node_modules" {
+					continue
+				}
 				stack = append(stack, cursor{Path: path})
 			case "file":
 				if item.Size > maxSearchFile {
