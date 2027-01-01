@@ -214,11 +214,8 @@ async function save() {
     try {
       await api(origin, 'delete', { id, version });
     } catch (error) {
-      if (![ErrorCode.UNAVAILABLE, ErrorCode.TIMEOUT, ErrorCode.CANCELED].includes(error.code)) {
-        await api(host, 'delete', staged).catch(() => {});
-      } else {
-        nodi.notices.show({ kind: 'error', text: 'Move interrupted. The new copy is paused. Check both devices before resuming.' });
-      }
+      // The original may be gone even if its deletion reports an error, so keep the copy.
+      nodi.notices.show({ kind: 'error', text: 'Move interrupted. The new copy is paused. Check both devices before resuming.' });
       refresh();
       throw error;
     }

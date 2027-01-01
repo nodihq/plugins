@@ -6,7 +6,7 @@ Shortcuts can use every device with System access turned on without an admin log
 
 The Notify plugin is optional. To use a channel, choose **Notify** under **Send with**. Notify sends from the device running the shortcut by default, even while signed out. Choosing another device requires an admin login on the device running the shortcut.
 
-Choose **Runs on** to decide which device stores the shortcut and its run history. That device keeps working after you close the window. Its shortcuts are hidden while it is offline. Moving a shortcut requires both devices to be online and starts a new history on the destination.
+Choose **Runs on** to decide which device stores the shortcut and its run history. That device keeps working after you close the window. Its shortcuts are hidden while it is offline. Moving a shortcut requires both devices to be online and starts a new history on the destination. If the move is interrupted, the new copy stays paused.
 
 ## Running a shortcut
 
