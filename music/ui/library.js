@@ -117,7 +117,7 @@ export function library(changed) {
   }
 
   function savePlaylist(list) {
-    save(list.key, { name: list.name, tracks: list.tracks.map(ref) });
+    return save(list.key, { name: list.name, tracks: list.tracks.map(ref) });
   }
 
   function openIndex() {
@@ -305,9 +305,9 @@ export function library(changed) {
       }
       const tracks = existing?.tracks.slice() || [];
       if (song) tracks.push(ref(song));
-      savePlaylist({ key: existing?.key || 'playlist.' + randomId(), name: title, tracks });
+      const saved = savePlaylist({ key: existing?.key || 'playlist.' + randomId(), name: title, tracks });
       dialog.close();
-      if (song) nodi.notices.show({ kind: 'done', text: 'Added to ' + title });
+      if (song) saved.then(() => nodi.notices.show({ kind: 'done', text: 'Added to ' + title }), () => {});
     };
     dialog.showModal();
   }

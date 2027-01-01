@@ -13,8 +13,8 @@ export function validLocation(item) {
   const path = item?.path;
   return typeof item?.device === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(item.device) &&
     typeof path === 'string' && path.length <= 32768 && !path.includes('\0') &&
-    /^(?:\/(?![/\\])|[a-z]:\\(?![/\\]))/i.test(path) &&
-    !path.split(/[/\\]/).some(part => part === '.' || part === '..' || part === '??');
+    /^(?:\/(?![/\\]|\?\?[/\\])|[a-z]:\\(?![/\\]))/i.test(path) &&
+    !path.split(/[/\\]/).some(part => part === '.' || part === '..');
 }
 export const isSong = item => validLocation(item) && audio.test(item.path);
 export const isFolder = item => validLocation(item) && typeof item.id === 'string' && /^[a-f0-9]{32}$/.test(item.id);
