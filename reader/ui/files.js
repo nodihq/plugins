@@ -114,11 +114,16 @@ export function historyStore(nodi, changed) {
     try {
       while (pending.length) {
         const stored = parse(await nodi.data.get(key));
-        const next = pending.splice(0).reduce(merge, stored);
+        const items = [...pending];
+        const next = items.reduce(merge, stored);
         // Preserve the newest positions even when names are unusually long.
         const encoder = new TextEncoder();
         while (encoder.encode(JSON.stringify(next)).length > 256 * 1024) next.pop();
         await nodi.data.set(key, next);
+        for (const item of items) {
+          const saved = pending.indexOf(item);
+          if (saved >= 0) pending.splice(saved, 1);
+        }
       }
     } catch {
       nodi.notices.show({ kind: 'error', text: 'Couldn’t save your reading position.' });
