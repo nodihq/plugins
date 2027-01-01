@@ -437,6 +437,38 @@
       ]
     },
     {
+      "id": "nodihq.remote-desktop",
+      "name": "Remote Desktop",
+      "version": "1.0.0",
+      "description": "View and control remote computers over VNC and RDP through your devices.",
+      "size": 12954198,
+      "hash": "58170c58564b1f90764c36ac4057ac76d7fb952bb1adf6618e6d3e8d75e2aadc",
+      "author": "Nodi HQ",
+      "category": "utilities",
+      "repository": "nodihq/plugins",
+      "folder": "remote-desktop",
+      "icon": "icon.svg",
+      "readme": true,
+      "screenshots": [
+        ".screenshots/1.png",
+        ".screenshots/2.png"
+      ],
+      "native": true,
+      "permissions": [
+        "devices",
+        "system-access"
+      ],
+      "uses": [],
+      "needs": "",
+      "systems": [
+        "darwin/amd64",
+        "darwin/arm64",
+        "linux/amd64",
+        "linux/arm64",
+        "windows/amd64"
+      ]
+    },
+    {
       "id": "nodihq.requests",
       "name": "Requests",
       "version": "1.1.3",
