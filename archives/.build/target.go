@@ -10,6 +10,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strconv"
 	"strings"
@@ -42,6 +43,8 @@ func safe(name string) bool {
 	return true
 }
 
+var windowsDevice = regexp.MustCompile(`(?i)^(CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|COM[1-9¹²³]|LPT[1-9¹²³])$`)
+
 func validWindows(name string) bool {
 	for part := range strings.SplitSeq(name, "/") {
 		if strings.ContainsAny(part, "<>:\"|?*") || strings.TrimRight(part, ". ") != part {
@@ -52,16 +55,9 @@ func validWindows(name string) bool {
 				return false
 			}
 		}
-		stem, _, _ := strings.Cut(strings.ToUpper(part), ".")
-		stem = strings.TrimRight(stem, " ")
-		switch stem {
-		case "CON", "AUX", "PRN", "NUL", "CONIN$", "CONOUT$":
+		stem, _, _ := strings.Cut(part, ".")
+		if windowsDevice.MatchString(strings.TrimRight(stem, " ")) {
 			return false
-		}
-		if strings.HasPrefix(stem, "COM") || strings.HasPrefix(stem, "LPT") {
-			if strings.Contains(" 1 2 3 4 5 6 7 8 9 ¹ ² ³ ", " "+stem[3:]+" ") {
-				return false
-			}
 		}
 	}
 	return true

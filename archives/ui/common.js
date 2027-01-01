@@ -23,8 +23,8 @@ export function parent(path) {
 
 export function absolute(path) {
   if (typeof path !== 'string' || !path || path.includes('\0')) return false;
-  if (!windows(path) && !/^\/(?![\\/])/.test(path)) return false;
-  return !path.split(/[\\/]/).some(part => ['.', '..', '??'].includes(part));
+  if (!windows(path) && !/^\/(?![\\/]|\?\?[\\/])/.test(path)) return false;
+  return !path.split(/[\\/]/).some(part => part === '.' || part === '..');
 }
 
 export function label(el, value) {
