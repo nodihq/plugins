@@ -6,7 +6,7 @@
   "author": "Nodi HQ",
   "category": "utilities",
   "description": "Send notifications through Bark, webhooks and email from other plugins.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "icon": "icon.svg",
   "windows": {
     "main": {

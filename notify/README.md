@@ -20,7 +20,8 @@ Choose **Add channel**, save it, then use **Send test** to check delivery.
   text. The sender defaults to the account. Separate recipients with commas.
 
 When editing a channel, leave a saved device key, password, header value or webhook URL blank to keep it.
-Enter the complete URL to replace it. Remove a header from the list to delete it.
+Enter the complete URL to replace it. Remove a header from the list to delete it. Changing the type
+replaces the old settings. Plugins that use the channel then send through the new type.
 
 **History** shows the last 100 deliveries on this device, including tests. It keeps the time, channel,
 title, calling plugin and outcome. Message bodies and links are discarded. Success means the server

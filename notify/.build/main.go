@@ -199,8 +199,9 @@ func change(action string) nodi.Handler {
 
 		switch action {
 		case "save":
-			if i >= 0 && c.Type != old.Type {
-				return nil, invalid("Create a new channel to use a different type.")
+			if c.Type != old.Type {
+				// Blank fields keep saved values only within one type.
+				old = channel{}
 			}
 			if err := c.prepare(old); err != nil {
 				return nil, err

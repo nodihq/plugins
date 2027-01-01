@@ -119,7 +119,6 @@ export function createEditor(nodi, save) {
     byId('save').textContent = 'Save';
     byId('name').value = channel.name ?? '';
     byId('type').value = channel.type ?? 'bark';
-    byId('type').disabled = Boolean(channel.id);
     byId('bark-server').value = channel.type === 'bark' ? channel.server : 'https://api.day.app';
     byId('key').placeholder = channel.hasKey ? saved : '';
     byId('address').placeholder = channel.hasAddress ? saved : 'https://';
