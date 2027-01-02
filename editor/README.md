@@ -11,7 +11,7 @@ Drop text files on the desktop or window to edit them. **Save** asks for a devic
 
 ## Files and privacy
 
-Editor reads UTF-8 files up to 20 MB. It keeps the byte order mark and original line endings. In mixed files, new line breaks use the first line ending. Files with zero bytes in their contents or invalid UTF-8 cannot be opened. Folder search skips these files, files over 2 MB, symbolic links and folders named `.git` or `node_modules`. It stops at 1,000 matching lines.
+Editor reads UTF-8 files up to 20 MB. It keeps the byte order mark and original line endings. In mixed files, new line breaks use the first line ending. Images and other files that are not UTF-8 text cannot be opened. Folder search skips these files, files over 2 MB, symbolic links and folders named `.git` or `node_modules`. It stops at 1,000 matching lines.
 
 Device information supplies the device picker. Reading and editing files requires administrator login and system access on the destination. File contents travel over private two-way calls to a sandboxed Go backend. Search reads one file at a time. Editor needs no internet access.
 

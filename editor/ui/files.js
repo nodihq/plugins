@@ -181,7 +181,7 @@ const errors = {
   [ErrorCode.UNAVAILABLE]: 'The device is offline or disconnected.',
   [ErrorCode.TIMEOUT]: 'The device took too long to respond.',
   [ErrorCode.TOO_LARGE]: 'Editor supports files up to 20 MB.',
-  [EditorError.BINARY]: 'This file contains zero bytes.',
+  [EditorError.BINARY]: 'Editor can only open text files.',
   [EditorError.ENCODING]: 'Editor supports only valid UTF-8 text.',
   [EditorError.NOT_FILE]: 'Only regular files can be opened.',
   [EditorError.CHANGED]: 'The file changed while it was being read.',

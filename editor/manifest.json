@@ -18,11 +18,15 @@
       "ports": {},
       "dropped": true,
       "opens": [
-        "*", "txt", "md", "markdown", "json", "jsonc", "jsonl", "js", "jsx", "cjs", "mjs",
+        ".none", "txt", "md", "markdown", "json", "jsonc", "jsonl", "js", "jsx", "cjs", "mjs",
         "ts", "tsx", "mts", "cts", "css", "scss", "html", "htm", "go", "py", "sh", "bash",
         "zsh", "yaml", "yml", "toml", "ini", "properties", "conf", "cfg", "log", "xml", "svg",
         "sql", "c", "cc", "cpp", "h", "hpp", "cs", "java", "rs", "rb", "php", "lua", "ps1",
-        "bat", "cmd", "env", "diff", "patch", "mod", "sum", "rst", "tex", "vue", "svelte"
+        "bat", "cmd", "env", "diff", "patch", "mod", "sum", "rst", "tex", "vue", "svelte",
+        "kt", "kts", "swift", "dart", "scala", "groovy", "gradle", "pl", "pm", "r", "jl", "hs",
+        "ex", "exs", "erl", "clj", "asm", "proto", "graphql", "gql", "tf", "hcl", "cmake",
+        "mk", "service", "timer", "desktop", "plist", "csv", "tsv", "srt", "vtt", "lrc",
+        "less", "sass", "astro", "ets", "json5", "lock", "psm1", "vbs"
       ]
     }
   },
