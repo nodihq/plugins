@@ -1,9 +1,9 @@
-import { $, ErrorCode, nodi, call, open, connectionErrors, deviceName, describe, element, report, time } from './common.js';
-import { libraryDevices, selected, changed, refresh } from './library.js';
+import { $, ErrorCode, nodi, call, open, connectionErrors, deviceOption, describe, element, report, time } from './common.js';
+import { chooseFolder, folders, libraryDevices, selected, changed, refresh } from './library.js';
 import { BrowserInput, monitor, peak, receive } from './audio.js';
 
 const source = $('source'), output = $('output');
-const record = $('record'), listen = $('listen');
+const toggle = $('start');
 const port = nodi.ports.output('source', { element: source });
 const bars = Array.from({ length: 40 }, () => element('i'));
 $('level').append(...bars);
@@ -11,25 +11,29 @@ const endpoints = new Map(), watchers = new Map(), recordings = new Map(), sessi
 const errors = new Set();
 const disconnects = new Map();
 const ended = new Set();
-let devices = [], self, mic, local, recordingPending, listeningPending, lastPort, meterTimer, clock;
+let devices = [], self, mic, local, pending = false, lastPort, meterTimer, clock;
 const isBrowser = picker => picker.value[0] === 'browser';
+const isFile = () => output.value[0] === 'file';
 const from = () => isBrowser(source) ? self : source.value[0];
 const input = () => isBrowser(source) ? mic?.id : source.value[1];
 const online = id => devices.some(d => d.id === id && d.online);
-const name = id => {
-  const device = devices.find(d => d.id === id);
-  return device ? deviceName(device) : 'Device';
-};
+const name = id => devices.find(d => d.id === id)?.name || 'Device';
 const all = map => [...map.values()].flat();
-const currentRecording = () => (recordings.get(from()) || []).find(r => r.input === input());
+const uses = (device, key) => device === from() && key === input();
+const currentRecording = () => all(recordings).find(r => uses(r.device, r.input));
+const currentLocal = () => local && uses(local.device, local.input) ? local : null;
 const currentSession = () => (sessions.get(output.value[0]) || []).find(s =>
-  s.output === output.value[1] && s.source.device === from() && s.source.input === input());
+  s.output === output.value[1] && uses(s.source.device, s.source.input));
+const matching = () => isFile() ? currentRecording() : isBrowser(output) ? currentLocal() : currentSession();
+const sourceActive = () => currentRecording() || currentLocal() ||
+  all(sessions).some(s => uses(s.source.device, s.source.input));
 
-function options() {
+function options(picker) {
   const choices = [{ value: 'browser', label: 'This browser', icon: 'app-window' }];
+  if (picker === output) choices.unshift({ value: 'file', label: 'File', icon: 'file' });
   for (const d of [...devices].sort((a, b) => Number(b.self) - Number(a.self))) {
     const detail = !d.online ? 'Offline' : '';
-    choices.push({ value: d.id, label: deviceName(d), icon: 'monitor',
+    choices.push({ value: d.id, label: deviceOption(d), icon: 'monitor',
       ...(detail ? { disabled: true, detail } : { expandable: true }) });
   }
   return choices;
@@ -41,12 +45,20 @@ function children(picker, data) {
     ...(d.kind === 'system' ? { detail: d.name } : d.default ? { detail: 'Default' } : {})
   }));
 }
-function label(picker) {
-  if (isBrowser(picker)) return 'This browser';
+// The endpoint name is kept because a restored choice has no loaded list.
+function endpointName(picker) {
   const [id, endpoint] = picker.value;
   const data = endpoints.get(id);
-  const item = data && children(picker, data).find(d => d.value === endpoint);
-  return item ? name(id) + ' · ' + item.label : picker.fallbackLabel || name(id);
+  return data && children(picker, data).find(d => d.value === endpoint)?.label || picker.endpointName;
+}
+function label(picker, device = name(picker.value[0])) {
+  if (isBrowser(picker)) return 'This browser';
+  if (picker === output && isFile()) return 'File';
+  return [device, endpointName(picker)].filter(Boolean).join(' · ');
+}
+function fallback(picker) {
+  const device = devices.find(d => d.id === picker.value[0]);
+  picker.fallbackLabel = label(picker, device && deviceOption(device));
 }
 function publish() {
   const id = from(), key = input();
@@ -75,14 +87,20 @@ for (const picker of [source, output]) {
     } catch (e) { picker.setError(path, describe(e, devices.find(d => d.id === path[0]))); }
   });
   picker.addEventListener('change', () => {
-    picker.fallbackLabel = label(picker);
-    stopLocal();
-    level(0);
-    if (picker === source) libraryDevices(devices, connection, from());
-    nodi.window.setSession({ source: source.value, output: output.value,
-      sourceName: label(source), outputName: label(output) }).catch(() => {});
-    render();
+    picker.endpointName = picker.value.length > 1 ? endpointName(picker) : '';
+    if (picker === source) {
+      level(0);
+      libraryDevices(devices, listed, from());
+    }
+    chosen();
   });
+}
+function chosen() {
+  fallback(source);
+  fallback(output);
+  nodi.window.setSession({ source: source.value, output: output.value,
+    sourceEndpoint: source.endpointName, outputEndpoint: output.endpointName }).catch(() => {});
+  render();
 }
 function level(value) {
   const lit = value ? Math.min(40, Math.max(0, Math.ceil(40 + 16 * Math.log10(value)))) : 0;
@@ -99,7 +117,7 @@ function stopLocal() {
   level(0);
 }
 function releaseMic() {
-  if (!mic || recordingPending || listeningPending || local?.browser) return;
+  if (!mic || pending || local?.browser) return;
   if (all(recordings).some(r => r.input === mic.id) ||
       all(sessions).some(s => s.source.input === mic.id && s.source.device === self)) return;
   mic.close();
@@ -134,25 +152,27 @@ function showOnce(id, text) {
   report(new Error(text));
 }
 
+function storage() {
+  const folder = folders.get(from());
+  $('storage').hidden = !isFile() || !folder;
+  $('path').textContent = $('path').title = folder || '';
+}
 function render() {
   releaseMic();
   publish();
-  const rec = currentRecording(), live = currentSession();
-  const listening = !!(local || live);
-  const pending = !!(recordingPending || listeningPending);
-  source.disabled = output.disabled = pending;
-  listen.disabled = record.disabled = pending;
+  storage();
+  const active = matching();
+  const rec = isFile() && active;
+  source.disabled = output.disabled = toggle.disabled = pending;
   $('deck').classList.toggle('recording', !!rec);
-  $('recText').textContent = rec ? 'Stop' : 'Record';
-  $('listenText').textContent = listening ? 'Stop' : 'Listen';
-  listen.setAttribute('aria-pressed', String(listening));
-  record.setAttribute('aria-pressed', String(!!rec));
-  $('state').textContent = pending ? 'Connecting…' : rec && listening ? 'Recording · Listening' :
-    rec ? 'Recording' : listening ? 'Listening' : 'Ready';
+  toggle.textContent = active ? 'Stop' : 'Start';
+  toggle.setAttribute('variant', active ? 'danger' : 'primary');
+  $('elapsed').hidden = !isFile();
+  $('state').textContent = pending ? 'Connecting…' : rec ? 'Recording' : active ? 'Listening' : 'Ready';
   const running = $('running');
   running.replaceChildren();
   const timers = [];
-  function add(text, stop, recording) {
+  function add(text, item, recording) {
     const row = element('div');
     const title = element('span', text);
     title.title = text;
@@ -164,15 +184,19 @@ function render() {
     }
     const button = element('ui-button', 'Stop');
     button.setAttribute('size', 'small');
-    button.addEventListener('click', stop);
+    button.addEventListener('click', () => stop(item));
     row.append(button);
     running.append(row);
   }
-  for (const r of all(recordings)) {
-    if (r !== rec) add('Recording · ' + name(r.device) + ' · ' + r.label, () => finish(r), r);
-  }
-  for (const s of all(sessions)) {
-    if (s !== live) add('Listening · ' + name(s.source.device) + ' → ' + name(s.device), () => stopLive(s));
+  const items = [...all(recordings), ...all(sessions)];
+  if (local && !pending) items.push(local);
+  // The large button already stops the only one.
+  if (items.some(item => item !== active)) {
+    for (const r of all(recordings)) add('Recording · ' + name(r.device) + ' · ' + r.label, r, r);
+    for (const s of all(sessions)) add('Listening · ' + name(s.source.device) + ' → ' + name(s.device), s);
+    if (items.includes(local)) {
+      add('Listening · ' + (local.browser ? 'This browser' : name(local.device)) + ' → This browser', local);
+    }
   }
   if (rec) timers.push([$('elapsed'), rec]);
   else $('elapsed').textContent = '00:00';
@@ -182,7 +206,14 @@ function render() {
   };
   update();
   if (timers.length) clock = setInterval(update, 250);
-  if (!listening && !rec) level(0);
+  if (!sourceActive()) level(0);
+}
+function stop(item) {
+  if (item === local) {
+    stopLocal();
+    render();
+  } else if (item.source) stopLive(item);
+  else finish(item);
 }
 
 function finish(r) {
@@ -201,20 +232,33 @@ function stopLive(s) {
 
 // Send the effect on the press. The temporary input is identified before the
 // browser opens its permission prompt and only receives PCM after consent.
-async function start(recording) {
-  if (recordingPending || listeningPending) return;
-  const browser = isBrowser(source), here = !recording && isBrowser(output);
+async function start() {
+  if (pending) return;
+  const recording = isFile(), browser = isBrowser(source), here = isBrowser(output);
   const device = from();
+  const route = [source, output].map(picker => [picker, picker.value, picker.endpointName]);
+  // The choices may have changed since the failed attempt.
+  const retry = () => {
+    if (pending) return;
+    for (const [picker, value, endpoint] of route) {
+      picker.value = value;
+      picker.endpointName = endpoint;
+    }
+    chosen();
+    start();
+  };
   if ((!browser && !online(device)) || (!here && !recording && !online(output.value[0]))) {
-    return report(new Error('The selected device is offline.'), () => start(recording));
+    return report(new Error('The selected device is offline.'), retry);
   }
   const controller = new AbortController();
-  if (recording) recordingPending = true;
-  else listeningPending = true;
+  pending = true;
   try {
-    if (here) local = { player: monitor(), browser };
     const current = browser ? ensureMic() : null;
     const key = input();
+    if (here) {
+      stopLocal();
+      local = { player: monitor(), browser, device, input: key };
+    }
     const opts = { signal: controller.signal, timeout: browser ? 300000 : 30000 };
     if (recording) {
       const task = call(device, 'record', { input: key }, opts);
@@ -222,7 +266,8 @@ async function start(recording) {
       const [result] = await Promise.all([task, current?.share()]);
       const list = recordings.get(device) || [];
       if (!ended.has(result.id) && !list.some(r => r.id === result.id)) {
-        recordings.set(device, [...list, { id: result.id, input: key, label: label(source), device, start: performance.now() }]);
+        recordings.set(device, [...list, { id: result.id, input: key, label: browser ? 'This browser' : endpointName(source),
+          device, start: performance.now() }]);
       }
       changed(device);
     } else if (here) {
@@ -235,10 +280,12 @@ async function start(recording) {
         if (online(self)) current.share().catch(() => publish());
       } else {
         owner.connection = connection;
-        receive(connection, owner.player, level).catch(error => {
+        receive(connection, owner.player, value => {
+          if (currentLocal() === owner) level(value);
+        }).catch(error => {
           if (local !== owner) return;
           stopLocal();
-          report(error, () => start(false));
+          report(error, retry);
           render();
         });
       }
@@ -259,30 +306,29 @@ async function start(recording) {
     if (here) stopLocal();
     if (error.code === ErrorCode.NOT_FOUND && !browser) {
       endpoints.delete(device);
-      source.options = options();
+      source.options = options(source);
       port.setAvailable(false).catch(() => {});
     }
-    report(error, () => start(recording));
+    report(error, retry);
   } finally {
-    recordingPending = listeningPending = false;
+    pending = false;
     render();
   }
 }
-record.addEventListener('click', () => {
-  const r = currentRecording();
-  if (r) finish(r);
-  else start(true);
+toggle.addEventListener('click', () => {
+  const active = matching();
+  if (active) stop(active);
+  else start();
 });
-listen.addEventListener('click', () => {
-  if (local) { stopLocal(); render(); return; }
-  const s = currentSession();
-  if (s) stopLive(s);
-  else start(false);
+$('changeFolder').addEventListener('click', () => chooseFolder(null, from()));
+$('tabs').addEventListener('change', () => {
+  $('deck').hidden = $('tabs').value !== 'record';
+  $('library').hidden = !$('deck').hidden;
 });
 
 function update(device, data) {
   if (data.levels) {
-    if (device === from() && (currentRecording() || currentSession()) && !isBrowser(source)) {
+    if (device === from() && sourceActive() && !isBrowser(source)) {
       level(data.levels[input()] || 0);
     }
     return;
@@ -310,6 +356,10 @@ function update(device, data) {
 function followDevice(device) {
   follow(device, 'activity');
   follow(device, 'watch');
+}
+function listed(device, error) {
+  connection(device, error);
+  storage();
 }
 function connection(device, error) {
   const notice = disconnects.get(device);
@@ -386,10 +436,11 @@ function sync(list, initial = false) {
   endpoints.clear();
   for (const picker of [source, output]) {
     const value = picker.value;
-    picker.options = options();
+    picker.options = options(picker);
     picker.value = value;
+    fallback(picker);
   }
-  libraryDevices(list, connection, initial ? from() : null);
+  libraryDevices(list, listed, initial ? from() : null);
   if (local?.browser && mic && online(self) && !mic.sharing) {
     mic.share().catch(() => publish());
   }
@@ -403,9 +454,9 @@ function sync(list, initial = false) {
 const [list, prefs] = await Promise.all([nodi.devices.list().catch(() => []), nodi.window.getSession().catch(() => null)]);
 for (const [picker, key] of [[source, 'source'], [output, 'output']]) {
   const path = prefs?.[key];
-  picker.value = Array.isArray(path) && path.length === 2 && path.every(s => typeof s === 'string' && s && s.length <= 256)
-    ? path : ['browser'];
-  if (typeof prefs?.[key + 'Name'] === 'string') picker.fallbackLabel = prefs[key + 'Name'];
+  picker.value = Array.isArray(path) && (path.length === 2 || path[0] === 'browser') &&
+    path.every(s => typeof s === 'string' && s && s.length <= 256) ? path : [picker === output ? 'file' : 'browser'];
+  if (typeof prefs?.[key + 'Endpoint'] === 'string') picker.endpointName = prefs[key + 'Endpoint'];
 }
 sync(list, true);
 nodi.devices.subscribe(sync);

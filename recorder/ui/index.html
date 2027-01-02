@@ -10,31 +10,35 @@
   <script type="module" src="./main.js"></script>
 </head>
 <body>
+  <ui-tabs id="tabs" value="record" aria-label="Recorder">
+    <ui-tab value="record">Record</ui-tab>
+    <ui-tab value="recordings">Recordings</ui-tab>
+  </ui-tabs>
   <main>
     <section id="deck">
-      <ui-cascader id="source" aria-label="Source" placeholder="Choose input"></ui-cascader>
+      <div class="route">
+        <span>From</span>
+        <ui-cascader id="source" aria-label="From" placeholder="Choose input"></ui-cascader>
+        <span>To</span>
+        <ui-cascader id="output" aria-label="To" placeholder="Choose output"></ui-cascader>
+        <div id="storage" hidden>
+          <ui-icon name="folder"></ui-icon><span id="path"></span>
+          <ui-button id="changeFolder" variant="text" size="small">Change…</ui-button>
+        </div>
+      </div>
       <div id="readout">
         <time id="elapsed">00:00</time>
         <span id="state">Ready</span>
       </div>
       <div id="level" role="meter" aria-label="Input level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-      <div class="controls">
-        <ui-button id="record" size="large" variant="danger"><span class="dot"></span><span id="recText">Record</span></ui-button>
-        <ui-button id="listen" size="large"><ui-icon name="volume-2"></ui-icon><span id="listenText">Listen</span></ui-button>
-        <ui-cascader id="output" aria-label="Listen on" placeholder="Choose output"></ui-cascader>
-      </div>
+      <ui-button id="start" size="large" variant="primary">Start</ui-button>
       <div id="running"></div>
     </section>
-    <section id="library">
+    <section id="library" hidden>
       <header>
-        <h2>Recordings</h2>
-        <ui-select id="libraryDevice" aria-label="Recordings on"></ui-select>
+        <ui-select id="libraryDevice" aria-label="Device"></ui-select>
         <ui-button id="refresh" icon variant="text" aria-label="Refresh"><ui-icon name="refresh-cw"></ui-icon></ui-button>
       </header>
-      <div id="storage">
-        <ui-icon name="folder"></ui-icon><span id="path"></span>
-        <ui-button id="changeFolder" variant="text" size="small">Change…</ui-button>
-      </div>
       <div id="files"></div>
       <ui-button id="more" variant="text" hidden>Show more</ui-button>
     </section>

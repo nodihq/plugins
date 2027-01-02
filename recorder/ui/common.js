@@ -47,4 +47,5 @@ export function report(error, retry) {
 }
 export const join = (folder, name) => folder.startsWith('/')
   ? folder.replace(/\/$/, '') + '/' + name : folder.replace(/[\\/]$/, '') + '\\' + name;
-export const deviceName = d => d.self ? 'This device' : d.name;
+// Where the user picks a device. Everything else shows the plain name.
+export const deviceOption = d => d.name + (d.self ? ' (This device)' : '');

@@ -1,6 +1,7 @@
-import { $, ErrorCode, nodi, call, connectionErrors, describe, deviceName, element, files, join, report, time } from './common.js';
+import { $, ErrorCode, nodi, call, connectionErrors, describe, deviceOption, element, files, join, report, time } from './common.js';
 
 export let selected;
+export const folders = new Map();
 let devices = [], version, folder, request = 0, entries = [], listResult;
 let disposeDrag = [], playing, generation = 0, dragging = false;
 const audio = new Audio();
@@ -56,7 +57,7 @@ export function libraryDevices(list, onList, preferred) {
   devices = list;
   listResult = onList;
   const selector = $('libraryDevice');
-  selector.replaceChildren(...list.map(d => new Option(deviceName(d) + (d.online ? '' : ' · Offline'), d.id)));
+  selector.replaceChildren(...list.map(d => new Option(deviceOption(d) + (d.self || d.online ? '' : ' (Offline)'), d.id)));
   selector.disabled = list.length < 2;
   const next = [preferred, selected, list.find(d => d.online)?.id, list[0]?.id]
     .find(id => list.some(d => d.id === id));
@@ -73,7 +74,6 @@ function select(device, prompt = true) {
 $('libraryDevice').addEventListener('change', e => select(e.target.value));
 $('refresh').addEventListener('click', () => refresh());
 $('more').addEventListener('click', () => refresh(true));
-$('changeFolder').addEventListener('click', () => chooseFolder());
 
 export function changed(device) {
   if (selected === device) refresh(false, false);
@@ -81,7 +81,6 @@ export function changed(device) {
 export async function refresh(more = false, prompt = true) {
   const id = ++request;
   if (!folder) {
-    $('storage').hidden = true;
     $('more').hidden = true;
     rows.replaceChildren(element('ui-empty', selected ? 'Loading…' : 'No devices available.'));
   }
@@ -94,14 +93,13 @@ export async function refresh(more = false, prompt = true) {
   try {
     const result = await call(selected, 'list', { offset: more ? entries.length : 0 }, { prompt });
     if (id !== request) return;
+    folders.set(selected, result.folder);
     listResult(selected);
     if (dragging) return;
     if (more && version !== result.version) return refresh();
     if (folder && folder !== result.folder) stop();
     folder = result.folder;
     version = result.version;
-    $('storage').hidden = false;
-    $('path').textContent = $('path').title = folder;
     $('more').hidden = !result.more;
     entries = more ? entries.concat(result.entries) : result.entries;
     renderRows();
@@ -255,16 +253,17 @@ tree.addEventListener('change', () => {
 tree.addEventListener('expand', ({ detail }) => {
   if (!detail.loaded) loadChildren(detail.id, treeId);
 });
-function chooseFolder(file) {
+// Without a file this sets where the device keeps new recordings.
+export function chooseFolder(file, device) {
   copying = file;
   picker.setAttribute('heading', file ? 'Save a copy' : 'Folder for new recordings');
   $('save').textContent = file ? 'Save' : 'Choose';
-  destination.replaceChildren(...devices.filter(d => file || d.id === selected).map(d => {
-    const option = new Option(deviceName(d) + (d.online ? '' : ' · Offline'), d.id);
+  destination.replaceChildren(...devices.filter(d => file || d.id === device).map(d => {
+    const option = new Option(deviceOption(d) + (d.self || d.online ? '' : ' (Offline)'), d.id);
     option.disabled = !d.online;
     return option;
   }));
-  destination.value = file ? devices.find(d => d.self)?.id : selected;
+  destination.value = file ? devices.find(d => d.self)?.id : device;
   destination.disabled = !file;
   picker.showModal();
   roots();
@@ -326,6 +325,8 @@ $('save').addEventListener('click', async () => {
     if (!copying) {
       await call(device, 'folder', { path });
       picker.close();
+      folders.set(device, path);
+      listResult(device);
       changed(device);
       return;
     }

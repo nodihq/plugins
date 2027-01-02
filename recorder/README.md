@@ -1,21 +1,25 @@
 # Recorder
 
-Record a microphone, listen through another device’s speakers, or capture system audio. Listen and Record work independently. You can use both at once.
+Record a microphone or system audio, or listen to it in the browser or through the speakers of any device.
+
+Choose where the sound comes from in **From** and where it goes in **To**, then press **Start**. To record and listen at once, start a recording with **To** set to **File**, then choose a speaker and press **Start** again. Each one is listed below the button and stops separately.
 
 ## Sources and destinations
 
-- **This browser** uses your browser’s microphone. Choose Listen or Record to request access. Recording requires System access on this device. Reloading or closing the window ends browser capture and saves the recording so far.
-- **This device** and other computers use their own audio hardware. Recording continues if you close the window or go offline. Open Recorder on any computer to see the elapsed time and stop a recording.
-- **Listen** plays in the browser by default. Choose a device output for direct playback between computers. A device-to-device session continues after you close the window. Reloading the window never starts capture. Restarting Nodi ends all sessions.
+- **From: This browser** uses your browser’s microphone. Press Start to request access. Recording requires System access on this device. Reloading or closing the window ends browser capture and saves the recording so far.
+- **From: a device** uses its audio hardware. Recording continues if you close the window or go offline. Open Recorder on any computer to see the elapsed time and stop a recording.
+- **To: File** saves a recording on the computer collecting the audio.
+- **To: This browser** plays the sound here until you stop it or close the window.
+- **To: a device** plays it directly on the chosen speakers. Playback continues after you close the window. Reloading the window never starts capture. Restarting Nodi ends all sessions.
 - Connect **Source** to an app that accepts live audio. A browser input is available only while the microphone is in use.
 
 Linux uses PulseAudio or PipeWire’s PulseAudio service. Windows uses WASAPI, including loopback for system audio. macOS uses Core Audio for microphone input and playback. System audio capture is unavailable on macOS. Give the host process microphone access in system settings.
 
 ## Recordings
 
-Recordings go to the Recordings folder in the home directory on the computer collecting the audio. For browser capture this is the local device. Choose **Change…** to save future recordings in another folder. Previous files stay where they are.
+Recordings go to the Recordings folder in the home directory on the computer collecting the audio. For browser capture this is the local device. With **To** set to **File**, choose **Change…** to save future recordings in another folder. Previous files stay where they are.
 
-Use the device selector to browse FLAC and WAV files. Right-click a recording to rename it, copy its path, download it once it finishes, delete it or save a copy on another device. Drag a finished recording into Music or Files. Hold Shift to move it within one device.
+Open the **Recordings** tab and choose a device to browse its FLAC and WAV files. Right-click a recording to rename it, copy its path, download it once it finishes, delete it or save a copy on another device. Drag a finished recording into Music or Files. Hold Shift to move it within one device.
 
 Recorder writes lossless FLAC frames as sound arrives. The encoder compares constant, fixed-prediction and uncompressed subframes. Each complete frame is written immediately and the file is synced every three seconds. The sample count is filled in on close. After an interruption, complete frames remain playable even if duration is unknown.
 
