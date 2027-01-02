@@ -6,7 +6,7 @@
   "author": "Nodi HQ",
   "category": "utilities",
   "description": "Back up a folder to another device and restore files from earlier versions.",
-  "version": "1.1.3",
+  "version": "1.1.4",
   "icon": "icon.svg",
   "windows": {
     "main": {

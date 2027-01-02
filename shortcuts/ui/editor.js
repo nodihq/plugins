@@ -16,7 +16,7 @@ export function editor(draft, devices, changed) {
 
   function device(label, current, choose, omit) {
     const options = devices.filter(d => d.id !== omit)
-      .map(d => [d.id, d.name + (online(d) ? '' : ' (offline)')]);
+      .map(d => [d.id, d.name + (d.self ? ' (This device)' : d.online ? '' : ' (Offline)')]);
     if (!current) options.unshift(['', 'Choose a device']);
     else if (!options.some(([id]) => id === current)) options.unshift([current, 'Unavailable device']);
     return dropdown(label, options, current, id => { choose(id); changed(); });

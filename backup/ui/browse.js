@@ -83,7 +83,7 @@ export function pick(title, initial, done, fixedDevice = '') {
   select.replaceChildren();
   for (const d of devices.values()) {
     if (fixedDevice && fixedDevice !== d.id) continue;
-    const option = new Option(d.name + (online(d) ? '' : ' · Offline'), d.id);
+    const option = new Option(d.name + (d.self ? ' (This device)' : d.online ? '' : ' (Offline)'), d.id);
     option.disabled = !online(d);
     select.append(option);
   }

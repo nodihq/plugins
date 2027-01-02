@@ -258,7 +258,7 @@ export function library(changed) {
   }
   function addFolder() {
     if (!devices.length) return problem({ code: ErrorCode.UNAVAILABLE }, load);
-    device.replaceChildren(...devices.map(d => new Option(d.name + (d.online ? '' : ' · Offline'), d.id)));
+    device.replaceChildren(...devices.map(d => new Option(d.name + (d.self ? ' (This device)' : d.online ? '' : ' (Offline)'), d.id)));
     device.value = (devices.find(d => d.self) || devices[0]).id;
     picker.showModal();
     browse();

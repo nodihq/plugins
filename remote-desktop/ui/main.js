@@ -79,7 +79,7 @@ function renderDevicesSelect(selectedId) {
   for (const dev of list) {
     const opt = document.createElement('option');
     opt.value = dev.id;
-    opt.textContent = dev.online ? dev.name : `${dev.name} (Offline)`;
+    opt.textContent = dev.name + (dev.self ? ' (This device)' : dev.online ? '' : ' (Offline)');
     select.append(opt);
   }
   if (selectedId && !list.some(d => d.id === selectedId)) {

@@ -65,7 +65,7 @@ function remaining(n) {
 }
 
 function options(select, selected, all = false) {
-  const list = [...devices.values()].map(d => new Option(d.name + (d.online ? '' : ' · Offline'), d.id));
+  const list = [...devices.values()].map(d => new Option(d.name + (d.self ? ' (This device)' : d.online ? '' : ' (Offline)'), d.id));
   if (all) list.unshift(new Option('All devices', ''));
   select.replaceChildren(...list);
   select.value = devices.has(selected) ? selected : all ? '' :

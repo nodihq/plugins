@@ -218,7 +218,7 @@ function switchDevice(id, prompt = true) {
 function updateDevices(list) {
   devices = list;
   if (!selectedDevice()) switchDevice(devices.find(d => d.self)?.id ?? devices[0]?.id ?? '', false);
-  options($('device'), devices.map(d => [d.id, d.name + (d.online || d.self ? '' : ' · Offline')]), device);
+  options($('device'), devices.map(d => [d.id, d.name + (d.self ? ' (This device)' : d.online ? '' : ' (Offline)')]), device);
   if (current && ready) status();
 }
 

@@ -22,7 +22,7 @@ function setDevices(list) {
   devices = list;
   const selected = select.value;
   select.replaceChildren(...list.map(device =>
-    new Option(device.name + (device.online || device.self ? '' : ' (offline)'), device.id)));
+    new Option(device.name + (device.self ? ' (This device)' : device.online ? '' : ' (Offline)'), device.id)));
   if (list.some(device => device.id === selected)) select.value = selected;
   else if (folder && list.length) navigate(select.value);
 }

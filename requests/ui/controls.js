@@ -129,7 +129,7 @@ export function fileDialog(devices, device, apply, saving = false) {
   const replace = check('Replace existing file', false, () => {});
   let folder = '', revision = 0;
   const remote = (operation, input) => nodi.devices.call({device, capability: 'system.files', version: 1, operation, input});
-  const choose = select('Device', devices.map(d => [d.id, d.name + (d.online ? '' : ' · Offline')]), device, id => {
+  const choose = select('Device', devices.map(d => [d.id, d.name + (d.self ? ' (This device)' : d.online ? '' : ' (Offline)')]), device, id => {
     device = id;
     path.value = '';
     start();

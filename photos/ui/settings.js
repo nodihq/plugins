@@ -146,7 +146,7 @@ export function settings(devices, startDevice, changed) {
   return () => {
     const list = devices();
     if (!list.length) return;
-    target.replaceChildren(...list.map(d => new Option(d.name + (d.online ? '' : ' · Offline'), d.id)));
+    target.replaceChildren(...list.map(d => new Option(d.name + (d.self ? ' (This device)' : d.online ? '' : ' (Offline)'), d.id)));
     target.value = $('#device').value || list.find(d => d.available)?.id || list[0].id;
     dialog.showModal();
     roots();

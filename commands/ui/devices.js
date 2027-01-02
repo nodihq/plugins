@@ -64,7 +64,7 @@ export function createDevices(nodi, choose, refresh) {
       device.row.remove();
       devices.delete(id);
     }
-    for (const { id, online, name } of members) {
+    for (const { id, online, name, self } of members) {
       let device = devices.get(id);
       if (!device || device.online !== online) {
         device?.row.remove();
@@ -73,7 +73,7 @@ export function createDevices(nodi, choose, refresh) {
         devices.set(id, device);
       }
       device.name = name;
-      device.box.textContent = name;
+      device.box.textContent = name + (self ? ' (This device)' : '');
     }
     refresh();
   }

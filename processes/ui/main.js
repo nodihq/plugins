@@ -150,7 +150,7 @@ function chooseDevice(next) {
 let devices = [];
 function syncDevices(list) {
   devices = list;
-  device.replaceChildren(...devices.map(d => new Option(d.name + (d.online ? '' : ' (offline)'), d.id)));
+  device.replaceChildren(...devices.map(d => new Option(d.name + (d.self ? ' (This device)' : d.online ? '' : ' (Offline)'), d.id)));
   device.disabled = !devices.length;
   chooseDevice(devices.find(d => d.id === current?.id) ?? devices.find(d => d.self)
     ?? devices.find(d => d.online) ?? devices[0]);

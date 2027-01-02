@@ -113,4 +113,4 @@ export function target(ref) {
 }
 export const devices = new Map();
 export const deviceName = id => devices.get(id)?.name || id;
-export function hosts() { return [...devices.values()].map(d => [d.id, d.name + (d.online ? '' : ' · Offline')]); }
+export function hosts() { return [...devices.values()].map(d => [d.id, d.name + (d.self ? ' (This device)' : d.online ? '' : ' (Offline)')]); }

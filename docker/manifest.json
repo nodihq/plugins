@@ -6,7 +6,7 @@
   "author": "Nodi HQ",
   "category": "developer-tools",
   "description": "Manage containers and images, follow logs and run commands on a device.",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "icon": "icon.svg",
   "windows": {
     "main": {

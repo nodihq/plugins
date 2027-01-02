@@ -183,7 +183,7 @@ function leavePlayer() {
 
 function listDevices(list) {
   devices = list;
-  deviceSelect.replaceChildren(...list.map(d => new Option(d.online ? d.name : `${d.name} (offline)`, d.id)));
+  deviceSelect.replaceChildren(...list.map(d => new Option(d.name + (d.self ? ' (This device)' : d.online ? '' : ' (Offline)'), d.id)));
   deviceSelect.value = device ?? '';
   deviceSelect.disabled = !list.length;
 }

@@ -3,7 +3,7 @@
   "schema": 1,
   "id": "nodihq.downloads",
   "name": "Downloads",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "author": "Nodi HQ",
   "category": "utilities",
   "description": "Download links and torrents on your devices, even when the control panel is closed.",

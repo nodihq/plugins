@@ -125,7 +125,7 @@ function updateDevices(list) {
   devices = list;
   const next = devices.find(d => d.id === device) || devices.find(d => d.self) ||
     devices.find(d => d.online) || devices[0];
-  $('device').replaceChildren(...devices.map(d => new Option(d.name + (d.online ? '' : ' · Offline'), d.id)));
+  $('device').replaceChildren(...devices.map(d => new Option(d.name + (d.self ? ' (This device)' : d.online ? '' : ' (Offline)'), d.id)));
   $('device').value = next?.id || '';
   if (device !== next?.id || !next) changeDevice(false);
 }

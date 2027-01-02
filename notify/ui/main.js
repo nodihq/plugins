@@ -197,7 +197,7 @@ function updateDevices(members, force = false, prompt = false) {
   device = devices.find(member => member.id === previous?.id)
     ?? devices.find(member => member.self) ?? devices.find(member => member.online) ?? devices[0];
   selector.replaceChildren(...devices.map(member =>
-    new Option(member.online ? member.name : member.name + ' (offline)', member.id)));
+    new Option(member.name + (member.self ? ' (This device)' : member.online ? '' : ' (Offline)'), member.id)));
   selector.value = device?.id ?? '';
   selector.hidden = devices.length <= 1;
   byId('device-name').hidden = !selector.hidden;

@@ -43,11 +43,11 @@ export function outputPicker(change) {
     }
     el.hidden = !available;
     const options = [browser];
-    for (const { id, name, online } of devices) {
+    for (const { id, name, online, self } of devices) {
       const result = results.get(id);
       const detail = !online ? 'Offline' : reasons[result?.error] ||
         (result?.outputs?.length === 0 ? 'No outputs' : '');
-      const item = { value: id, label: name, icon: 'monitor', detail, disabled: !!detail || locked };
+      const item = { value: id, label: name + (self ? ' (This device)' : ''), icon: 'monitor', detail, disabled: !!detail || locked };
       if (!detail) item.expandable = true;
       if (!detail && result?.outputs?.length) item.children = choices(result.outputs);
       options.push(item);

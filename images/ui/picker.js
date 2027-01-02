@@ -20,7 +20,7 @@ export function createPicker(nodi, onView, onCancel) {
 
   function syncDevices(next, preferred = device.value) {
     devices = next;
-    const options = devices.map(d => new Option(d.online ? d.name : `${d.name} (offline)`, d.id));
+    const options = devices.map(d => new Option(d.name + (d.self ? ' (This device)' : d.online ? '' : ' (Offline)'), d.id));
     if (preferred && !devices.some(d => d.id === preferred)) {
       options.unshift(new Option('Device unavailable', preferred));
     }

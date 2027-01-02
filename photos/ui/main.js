@@ -47,7 +47,7 @@ function report(device, error, explicit = deviceSelect.value === device.id) {
 function selections() {
   const id = deviceSelect.value;
   deviceSelect.replaceChildren(new Option('All devices', ''), ...devices.map(d => {
-    const opt = new Option(d.name + (d.online ? '' : ' · Offline'), d.id);
+    const opt = new Option(d.name + (d.self ? ' (This device)' : d.online ? '' : ' (Offline)'), d.id);
     opt.disabled = !d.online;
     return opt;
   }));
@@ -224,7 +224,7 @@ async function discover(list) {
       known.name = name;
       return known;
     }
-    const device = { id, online, name, available: false, counts: new Map(), folders: [] };
+    const device = { id, self, online, name, available: false, counts: new Map(), folders: [] };
     fresh.push(device);
     return device;
   });

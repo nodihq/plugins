@@ -6,7 +6,7 @@
   "author": "Nodi HQ",
   "category": "utilities",
   "description": "View and control remote computers over VNC and RDP through your devices.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "icon": "icon.svg",
   "windows": {
     "main": {

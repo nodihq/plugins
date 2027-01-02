@@ -131,7 +131,7 @@ export function library(nodi, history, open) {
   function update(list) {
     const before = select.value;
     devices = list;
-    select.replaceChildren(...list.map(d => new Option(d.name + (d.online || d.self ? '' : ' (offline)'), d.id)));
+    select.replaceChildren(...list.map(d => new Option(d.name + (d.self ? ' (This device)' : d.online ? '' : ' (Offline)'), d.id)));
     select.value = list.find(d => d.id === before)?.id || list.find(d => d.self)?.id || list[0]?.id || '';
     refresh();
     if (select.value !== before && !browser.hidden && !document.querySelector('#home').hidden) browse();

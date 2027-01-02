@@ -148,7 +148,7 @@ export function makePicker(nodi, devices) {
     dialog.heading = titles[mode];
     $('choose').textContent = actions[mode];
     $('picked').textContent = '';
-    device.replaceChildren(...options.map(d => new Option(d.name + (d.online || d.self ? '' : ' · Offline'), d.id)));
+    device.replaceChildren(...options.map(d => new Option(d.name + (d.self ? ' (This device)' : d.online ? '' : ' (Offline)'), d.id)));
     device.value = options.find(d => d.id === initial.device)?.id ||
       options.find(d => d.self)?.id || options.find(d => d.online)?.id || options[0].id;
     device.disabled = fixed;

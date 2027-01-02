@@ -147,7 +147,7 @@ function updateDevices(next) {
     devices = [...devices, { ...device, online: false }];
   }
   picker.replaceChildren(...devices.map(entry =>
-    new Option(entry.name + (entry.online ? '' : ' · Offline'), entry.id)));
+    new Option(entry.name + (entry.self ? ' (This device)' : entry.online ? '' : ' (Offline)'), entry.id)));
   const id = device?.id ?? devices.find(entry => entry.self)?.id ?? devices[0]?.id;
   if (id) select(id);
   else {

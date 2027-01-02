@@ -136,7 +136,7 @@ export function editor({ devices, call, channels, describe, saved }) {
     error.hidden = true;
     dialog.heading = item ? 'Edit check' : 'New check';
     device.replaceChildren(...all.map(d => {
-      const option = new Option(d.name + (d.online ? '' : ' · Offline'), d.id);
+      const option = new Option(d.name + (d.self ? ' (This device)' : d.online ? '' : ' (Offline)'), d.id);
       option.disabled = !d.online;
       return option;
     }));
